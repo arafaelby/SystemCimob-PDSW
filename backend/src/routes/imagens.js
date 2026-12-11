@@ -1,0 +1,17 @@
+import express,{Router} from 'express';
+import sharp from 'sharp';
+import {randomUUID} from 'node:crypto';
+import {mkdir,writeFile,unlink,readFile} from 'node:fs/promises';
+import path from 'node:path';
+import {prisma as db} from '../database/prisma.js';
+import {autenticar,permitir} from '../middlewares/auth.js';
+import {erro,serial} from '../services/seguranca.js';
+import {id} from '../validators/comercial.js';
+export const imagens=Router();
+const root=path.resolve(process.env.UPLOAD_DIR||'uploads');
+const base='/imoveis/:id/imagens';
+const guard=[autenticar,permitir('imoveis.gerenciar')];
+const file=k=>{if(!/^[a-f0-9-]{36}\.webp$/.test(k))throw erro(500,'Chave inválida');return path.join(root,k);};
+imagens.post(base,...guard,express.raw({type:['image/jpeg','image/png','image/webp'],limit:'3mb'}),async(req,res)=>{const k=id.parse(req.params.id);if(!Buffer.isBuffer(req.body)||!req.body.length)throw erro(415,'Envie JPEG, PNG ou WebP');let out;try{const image=sharp(req.body,{limitInputPixels:25000000,failOn:'error'});const meta=await image.metadata();if(!['jpeg','png','webp'].includes(meta.format)||meta.pages>1)throw Error();out=await image.rotate().resize({width:2000,height:2000,fit:'inside',withoutEnlargement:true}).webp({quality:85}).toBuffer();}catch{throw erro(400,'Imagem inválida');}const chave=randomUUID()+'.webp';await mkdir(root,{recursive:true});await writeFile(file(chave),out,{flag:'wx'});let row;try{row=await serial(db,async tx=>{if(!await tx.imovel.count({where:{id_imovel:k,ativo:true}}))throw erro(404,'Imóvel não encontrado');const x=await tx.imagem_imovel.create({data:{id_imovel:k,chave,mime:'image/webp'}});await tx.log_auditoria.create({data:{id_usuario:req.usuario.id,entidade:'imagem_imovel',id_entidade:BigInt(x.id_imagem),acao:'CRIAR'}});return x;});}catch(e){await unlink(file(chave)).catch(()=>{});throw e;}res.status(201).json(row);});
+imagens.get(base+'/:imagem',...guard,async(req,res)=>{const x=await db.imagem_imovel.findFirst({where:{id_imovel:id.parse(req.params.id),id_imagem:id.parse(req.params.imagem)}});if(!x)throw erro(404,'Imagem não encontrada');let data;try{data=await readFile(file(x.chave));}catch{throw erro(404,'Arquivo não encontrado');}res.set('Cross-Origin-Resource-Policy','cross-origin').set('Cache-Control','private, no-store').type('image/webp').send(data);});
+imagens.delete(base+'/:imagem',...guard,async(req,res)=>{const x=await serial(db,async tx=>{const x=await tx.imagem_imovel.findFirst({where:{id_imovel:id.parse(req.params.id),id_imagem:id.parse(req.params.imagem)}});if(!x)throw erro(404,'Imagem não encontrada');await tx.imagem_imovel.delete({where:{id_imagem:x.id_imagem}});await tx.log_auditoria.create({data:{id_usuario:req.usuario.id,entidade:'imagem_imovel',id_entidade:BigInt(x.id_imagem),acao:'EXCLUIR'}});return x;});await unlink(file(x.chave)).catch(e=>console.error('Falha ao remover imagem',e.code));res.status(204).end();});

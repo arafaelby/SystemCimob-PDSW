@@ -1,0 +1,31 @@
+# Dependencias
+node_modules/
+
+# Credenciais e variaveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Arquivos de compilacao
+dist/
+build/
+coverage/
+
+# Backups e imagens privadas
+backups/
+uploads/
+*.dump
+*.backup
+
+# Testes automatizados
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Logs
+*.log
+
+# Arquivos temporarios
+.DS_Store
+Thumbs.db
+test-results/

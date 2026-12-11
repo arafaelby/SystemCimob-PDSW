@@ -1,0 +1,516 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+model perfil {
+  id_perfil Int @default(autoincrement()) @id 
+  nome String @unique @db.VarChar(50)
+  descricao String? @db.VarChar(255)
+  back_perfil_permissao_id_perfil perfil_permissao[] @relation("perfil_permissao_id_perfil")
+  back_usuario_id_perfil usuario[] @relation("usuario_id_perfil")
+}
+
+model permissao {
+  id_permissao Int @default(autoincrement()) @id 
+  codigo String @unique @db.VarChar(100)
+  descricao String @db.VarChar(255)
+  back_perfil_permissao_id_permissao perfil_permissao[] @relation("perfil_permissao_id_permissao")
+}
+
+model perfil_permissao {
+  id_perfil Int 
+  rel_id_perfil perfil @relation("perfil_permissao_id_perfil", fields: [id_perfil], references: [id_perfil], onDelete: Restrict, onUpdate: Cascade)
+  id_permissao Int 
+  rel_id_permissao permissao @relation("perfil_permissao_id_permissao", fields: [id_permissao], references: [id_permissao], onDelete: Restrict, onUpdate: Cascade)
+  @@index([id_perfil])
+  @@index([id_permissao])
+  @@id([id_perfil, id_permissao])
+}
+
+model usuario {
+  id_usuario Int @default(autoincrement()) @id 
+  id_perfil Int 
+  rel_id_perfil perfil @relation("usuario_id_perfil", fields: [id_perfil], references: [id_perfil], onDelete: Restrict, onUpdate: Cascade)
+  nome String @db.VarChar(150)
+  email String @unique @db.VarChar(255)
+  senha_hash String @db.VarChar(255)
+  ativo Boolean @default(true) 
+  tentativas_falhas Int @default(0) 
+  bloqueado_ate DateTime? @db.Timestamp(3)
+  senha_alterada_em DateTime? @db.Timestamp(3)
+  criado_em DateTime @default(now()) @db.Timestamp(3)
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamp(3)
+  back_corretor_id_usuario corretor? @relation("corretor_id_usuario")
+  back_token_recuperacao_senha_id_usuario token_recuperacao_senha[] @relation("token_recuperacao_senha_id_usuario")
+  back_tentativa_login_id_usuario tentativa_login[] @relation("tentativa_login_id_usuario")
+  back_historico_corretor_imovel_id_usuario historico_corretor_imovel[] @relation("historico_corretor_imovel_id_usuario")
+  back_historico_situacao_imovel_id_usuario historico_situacao_imovel[] @relation("historico_situacao_imovel_id_usuario")
+  back_historico_visita_id_usuario historico_visita[] @relation("historico_visita_id_usuario")
+  back_proposta_id_usuario proposta[] @relation("proposta_id_usuario")
+  back_historico_negociacao_id_usuario historico_negociacao[] @relation("historico_negociacao_id_usuario")
+  back_ajuda_topico_id_autor ajuda_topico[] @relation("ajuda_topico_id_autor")
+  back_log_auditoria_id_usuario log_auditoria[] @relation("log_auditoria_id_usuario")
+  back_sessao_id_usuario sessao[] @relation("sessao_id_usuario")
+  back_notificacao_id_usuario notificacao[] @relation("notificacao_id_usuario")
+  @@index([id_perfil])
+}
+
+model corretor {
+  id_corretor Int @default(autoincrement()) @id 
+  id_usuario Int @unique 
+  rel_id_usuario usuario @relation("corretor_id_usuario", fields: [id_usuario], references: [id_usuario], onDelete: Restrict, onUpdate: Cascade)
+  creci String @unique @db.VarChar(30)
+  telefone String @db.VarChar(20)
+  ativo Boolean @default(true) 
+  back_imovel_corretor_id_corretor imovel_corretor[] @relation("imovel_corretor_id_corretor")
+  back_historico_corretor_imovel_id_corretor historico_corretor_imovel[] @relation("historico_corretor_imovel_id_corretor")
+  back_cliente_id_corretor cliente[] @relation("cliente_id_corretor")
+  back_atendimento_id_corretor atendimento[] @relation("atendimento_id_corretor")
+  back_disponilidade_corretor_id_corretor disponilidade_corretor[] @relation("disponilidade_corretor_id_corretor")
+  back_visita_id_corretor visita[] @relation("visita_id_corretor")
+  back_negociacao_id_corretor negociacao[] @relation("negociacao_id_corretor")
+}
+
+model token_recuperacao_senha {
+  id_token Int @default(autoincrement()) @id 
+  id_usuario Int 
+  rel_id_usuario usuario @relation("token_recuperacao_senha_id_usuario", fields: [id_usuario], references: [id_usuario], onDelete: Restrict, onUpdate: Cascade)
+  token_hash String @unique @db.VarChar(255)
+  criado_em DateTime @default(now()) @db.Timestamp(3)
+  expira_em DateTime @db.Timestamp(3)
+  usado_em DateTime? @db.Timestamp(3)
+  @@index([id_usuario])
+}
+
+model tentativa_login {
+  id_tentativa Int @default(autoincrement()) @id 
+  id_usuario Int? 
+  rel_id_usuario usuario? @relation("tentativa_login_id_usuario", fields: [id_usuario], references: [id_usuario], onDelete: Restrict, onUpdate: Cascade)
+  email_informado String @db.VarChar(255)
+  sucesso Boolean @default(false) 
+  ip_origem String @db.VarChar(45)
+  data_hora DateTime @default(now()) @db.Timestamp(3)
+  @@index([id_usuario])
+}
+
+model tipo_imovel {
+  id_tipo_imovel Int @default(autoincrement()) @id 
+  nome String @unique @db.VarChar(80)
+  back_imovel_id_tipo_imovel imovel[] @relation("imovel_id_tipo_imovel")
+  back_preferencia_cliente_id_tipo_imovel preferencia_cliente[] @relation("preferencia_cliente_id_tipo_imovel")
+}
+
+model situacao_imovel {
+  id_situacao Int @default(autoincrement()) @id 
+  nome String @unique @db.VarChar(30)
+  back_imovel_id_situacao imovel[] @relation("imovel_id_situacao")
+  back_historico_situacao_imovel_id_situacao_anterior historico_situacao_imovel[] @relation("historico_situacao_imovel_id_situacao_anterior")
+  back_historico_situacao_imovel_id_situacao_nova historico_situacao_imovel[] @relation("historico_situacao_imovel_id_situacao_nova")
+}
+
+model endereco_imovel {
+  id_endereco Int @default(autoincrement()) @id 
+  cep String @db.VarChar(9)
+  logradouro String @db.VarChar(150)
+  numero String @db.VarChar(20)
+  complemento String? @db.VarChar(100)
+  bairro String @db.VarChar(100)
+  cidade String @db.VarChar(100)
+  uf String @db.VarChar(2)
+  back_imovel_id_endereco imovel? @relation("imovel_id_endereco")
+}
+
+model imovel {
+  id_imovel Int @default(autoincrement()) @id 
+  id_endereco Int @unique 
+  rel_id_endereco endereco_imovel @relation("imovel_id_endereco", fields: [id_endereco], references: [id_endereco], onDelete: Restrict, onUpdate: Cascade)
+  id_tipo_imovel Int 
+  rel_id_tipo_imovel tipo_imovel @relation("imovel_id_tipo_imovel", fields: [id_tipo_imovel], references: [id_tipo_imovel], onDelete: Restrict, onUpdate: Cascade)
+  id_situacao Int 
+  rel_id_situacao situacao_imovel @relation("imovel_id_situacao", fields: [id_situacao], references: [id_situacao], onDelete: Restrict, onUpdate: Cascade)
+  titulo String @db.VarChar(150)
+  descricao String? 
+  finalidade String @db.VarChar(20)
+  valor Decimal @db.Decimal(14,2)
+  area_m2 Decimal? @db.Decimal(10,2)
+  quartos Int @default(0) 
+  banheiros Int @default(0) 
+  vagas Int @default(0) 
+  ativo Boolean @default(true) 
+  criado_em DateTime @default(now()) @db.Timestamp(3)
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamp(3)
+  back_imovel_caracteristica_id_imovel imovel_caracteristica[] @relation("imovel_caracteristica_id_imovel")
+  back_proprietario_imovel_id_imovel proprietario_imovel[] @relation("proprietario_imovel_id_imovel")
+  back_imovel_corretor_id_imovel imovel_corretor[] @relation("imovel_corretor_id_imovel")
+  back_historico_corretor_imovel_id_imovel historico_corretor_imovel[] @relation("historico_corretor_imovel_id_imovel")
+  back_historico_situacao_imovel_id_imovel historico_situacao_imovel[] @relation("historico_situacao_imovel_id_imovel")
+  back_cliente_imovel_id_imovel cliente_imovel[] @relation("cliente_imovel_id_imovel")
+  back_atendimento_id_imovel atendimento[] @relation("atendimento_id_imovel")
+  back_visita_id_imovel visita[] @relation("visita_id_imovel")
+  back_negociacao_id_imovel negociacao[] @relation("negociacao_id_imovel")
+  back_imagem_imovel_id_imovel imagem_imovel[] @relation("imagem_imovel_id_imovel")
+  @@index([id_tipo_imovel])
+  @@index([id_situacao])
+}
+
+model caracteristica {
+  id_caracteristica Int @default(autoincrement()) @id 
+  nome String @unique @db.VarChar(100)
+  back_imovel_caracteristica_id_caracteristica imovel_caracteristica[] @relation("imovel_caracteristica_id_caracteristica")
+}
+
+model imovel_caracteristica {
+  id_imovel Int 
+  rel_id_imovel imovel @relation("imovel_caracteristica_id_imovel", fields: [id_imovel], references: [id_imovel], onDelete: Restrict, onUpdate: Cascade)
+  id_caracteristica Int 
+  rel_id_caracteristica caracteristica @relation("imovel_caracteristica_id_caracteristica", fields: [id_caracteristica], references: [id_caracteristica], onDelete: Restrict, onUpdate: Cascade)
+  @@index([id_imovel])
+  @@index([id_caracteristica])
+  @@id([id_imovel, id_caracteristica])
+}
+
+model proprietario {
+  id_proprietario Int @default(autoincrement()) @id 
+  nome String @db.VarChar(150)
+  cpf_cnpj String @unique @db.VarChar(18)
+  email String? @db.VarChar(255)
+  telefone String @db.VarChar(20)
+  ativo Boolean @default(true) 
+  criado_em DateTime @default(now()) @db.Timestamp(3)
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamp(3)
+  back_proprietario_imovel_id_proprietario proprietario_imovel[] @relation("proprietario_imovel_id_proprietario")
+}
+
+model proprietario_imovel {
+  id_imovel Int 
+  rel_id_imovel imovel @relation("proprietario_imovel_id_imovel", fields: [id_imovel], references: [id_imovel], onDelete: Restrict, onUpdate: Cascade)
+  id_proprietario Int 
+  rel_id_proprietario proprietario @relation("proprietario_imovel_id_proprietario", fields: [id_proprietario], references: [id_proprietario], onDelete: Restrict, onUpdate: Cascade)
+  percentual_participacao Decimal? @default(100.00) @db.Decimal(5,2)
+  data_vinculo DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  @@index([id_imovel])
+  @@index([id_proprietario])
+  @@id([id_imovel, id_proprietario])
+}
+
+model imovel_corretor {
+  id_imovel Int 
+  rel_id_imovel imovel @relation("imovel_corretor_id_imovel", fields: [id_imovel], references: [id_imovel], onDelete: Restrict, onUpdate: Cascade)
+  id_corretor Int 
+  rel_id_corretor corretor @relation("imovel_corretor_id_corretor", fields: [id_corretor], references: [id_corretor], onDelete: Restrict, onUpdate: Cascade)
+  principal Boolean @default(false) 
+  ativo Boolean @default(true) 
+  data_inicio DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  data_fim DateTime? @db.Date
+  @@index([id_imovel])
+  @@index([id_corretor])
+  @@id([id_imovel, id_corretor])
+}
+
+model historico_corretor_imovel {
+  id_historico_corretor Int @default(autoincrement()) @id 
+  id_imovel Int 
+  rel_id_imovel imovel @relation("historico_corretor_imovel_id_imovel", fields: [id_imovel], references: [id_imovel], onDelete: Restrict, onUpdate: Cascade)
+  id_corretor Int 
+  rel_id_corretor corretor @relation("historico_corretor_imovel_id_corretor", fields: [id_corretor], references: [id_corretor], onDelete: Restrict, onUpdate: Cascade)
+  id_usuario Int 
+  rel_id_usuario usuario @relation("historico_corretor_imovel_id_usuario", fields: [id_usuario], references: [id_usuario], onDelete: Restrict, onUpdate: Cascade)
+  tipo_vinculo String @db.VarChar(30)
+  data_inicio DateTime @db.Date
+  data_fim DateTime? @db.Date
+  motivo_alteracao String? 
+  registrado_em DateTime @default(now()) @db.Timestamp(3)
+  @@index([id_imovel])
+  @@index([id_corretor])
+  @@index([id_usuario])
+}
+
+model historico_situacao_imovel {
+  id_historico_situacao Int @default(autoincrement()) @id 
+  id_imovel Int 
+  rel_id_imovel imovel @relation("historico_situacao_imovel_id_imovel", fields: [id_imovel], references: [id_imovel], onDelete: Restrict, onUpdate: Cascade)
+  id_situacao_anterior Int? 
+  rel_id_situacao_anterior situacao_imovel? @relation("historico_situacao_imovel_id_situacao_anterior", fields: [id_situacao_anterior], references: [id_situacao], onDelete: Restrict, onUpdate: Cascade)
+  id_situacao_nova Int 
+  rel_id_situacao_nova situacao_imovel @relation("historico_situacao_imovel_id_situacao_nova", fields: [id_situacao_nova], references: [id_situacao], onDelete: Restrict, onUpdate: Cascade)
+  id_usuario Int 
+  rel_id_usuario usuario @relation("historico_situacao_imovel_id_usuario", fields: [id_usuario], references: [id_usuario], onDelete: Restrict, onUpdate: Cascade)
+  data_hora DateTime @default(now()) @db.Timestamp(3)
+  @@index([id_imovel])
+  @@index([id_situacao_anterior])
+  @@index([id_situacao_nova])
+  @@index([id_usuario])
+}
+
+model origem_contato {
+  id_origem Int @default(autoincrement()) @id 
+  nome String @unique @db.VarChar(80)
+  back_cliente_id_origem cliente[] @relation("cliente_id_origem")
+}
+
+model cliente {
+  id_cliente Int @default(autoincrement()) @id 
+  id_origem Int 
+  rel_id_origem origem_contato @relation("cliente_id_origem", fields: [id_origem], references: [id_origem], onDelete: Restrict, onUpdate: Cascade)
+  id_corretor Int? 
+  rel_id_corretor corretor? @relation("cliente_id_corretor", fields: [id_corretor], references: [id_corretor], onDelete: Restrict, onUpdate: Cascade)
+  nome String @db.VarChar(150)
+  cpf String? @unique @db.VarChar(14)
+  email String? @db.VarChar(255)
+  telefone String @db.VarChar(20)
+  consentimento_lgpd Boolean @default(false) 
+  ativo Boolean @default(true) 
+  criado_em DateTime @default(now()) @db.Timestamp(3)
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamp(3)
+  back_preferencia_cliente_id_cliente preferencia_cliente[] @relation("preferencia_cliente_id_cliente")
+  back_cliente_imovel_id_cliente cliente_imovel[] @relation("cliente_imovel_id_cliente")
+  back_atendimento_id_cliente atendimento[] @relation("atendimento_id_cliente")
+  back_visita_id_cliente visita[] @relation("visita_id_cliente")
+  back_negociacao_id_cliente negociacao[] @relation("negociacao_id_cliente")
+  @@index([id_origem])
+  @@index([id_corretor])
+}
+
+model preferencia_cliente {
+  id_preferencia Int @default(autoincrement()) @id 
+  id_cliente Int 
+  rel_id_cliente cliente @relation("preferencia_cliente_id_cliente", fields: [id_cliente], references: [id_cliente], onDelete: Restrict, onUpdate: Cascade)
+  id_tipo_imovel Int? 
+  rel_id_tipo_imovel tipo_imovel? @relation("preferencia_cliente_id_tipo_imovel", fields: [id_tipo_imovel], references: [id_tipo_imovel], onDelete: Restrict, onUpdate: Cascade)
+  finalidade String? @db.VarChar(20)
+  valor_min Decimal? @db.Decimal(14,2)
+  valor_max Decimal? @db.Decimal(14,2)
+  quartos_min Int? 
+  bairro_cidade String? @db.VarChar(150)
+  @@index([id_cliente])
+  @@index([id_tipo_imovel])
+}
+
+model cliente_imovel {
+  id_cliente Int 
+  rel_id_cliente cliente @relation("cliente_imovel_id_cliente", fields: [id_cliente], references: [id_cliente], onDelete: Restrict, onUpdate: Cascade)
+  id_imovel Int 
+  rel_id_imovel imovel @relation("cliente_imovel_id_imovel", fields: [id_imovel], references: [id_imovel], onDelete: Restrict, onUpdate: Cascade)
+  data_interesse DateTime @default(dbgenerated("CURRENT_DATE")) @db.Date
+  @@index([id_cliente])
+  @@index([id_imovel])
+  @@id([id_cliente, id_imovel])
+}
+
+model atendimento {
+  id_atendimento Int @default(autoincrement()) @id 
+  id_cliente Int 
+  rel_id_cliente cliente @relation("atendimento_id_cliente", fields: [id_cliente], references: [id_cliente], onDelete: Restrict, onUpdate: Cascade)
+  id_corretor Int 
+  rel_id_corretor corretor @relation("atendimento_id_corretor", fields: [id_corretor], references: [id_corretor], onDelete: Restrict, onUpdate: Cascade)
+  id_imovel Int? 
+  rel_id_imovel imovel? @relation("atendimento_id_imovel", fields: [id_imovel], references: [id_imovel], onDelete: Restrict, onUpdate: Cascade)
+  canal String @db.VarChar(30)
+  descricao String 
+  data_hora DateTime @default(now()) @db.Timestamp(3)
+  @@index([id_cliente])
+  @@index([id_corretor])
+  @@index([id_imovel])
+}
+
+model disponilidade_corretor {
+  id_disponibilidade Int @default(autoincrement()) @id 
+  id_corretor Int 
+  rel_id_corretor corretor @relation("disponilidade_corretor_id_corretor", fields: [id_corretor], references: [id_corretor], onDelete: Restrict, onUpdate: Cascade)
+  dia_semana Int @db.SmallInt
+  hora_inicio DateTime @db.Time(6)
+  hora_fim DateTime @db.Time(6)
+  @@index([id_corretor])
+}
+
+model status_visita {
+  id_status_visita Int @default(autoincrement()) @id 
+  nome String @unique @db.VarChar(30)
+  back_visita_id_status_visita visita[] @relation("visita_id_status_visita")
+  back_historico_visita_id_status_anterior historico_visita[] @relation("historico_visita_id_status_anterior")
+  back_historico_visita_id_status_novo historico_visita[] @relation("historico_visita_id_status_novo")
+}
+
+model visita {
+  id_visita Int @default(autoincrement()) @id 
+  id_cliente Int 
+  rel_id_cliente cliente @relation("visita_id_cliente", fields: [id_cliente], references: [id_cliente], onDelete: Restrict, onUpdate: Cascade)
+  id_imovel Int 
+  rel_id_imovel imovel @relation("visita_id_imovel", fields: [id_imovel], references: [id_imovel], onDelete: Restrict, onUpdate: Cascade)
+  id_corretor Int 
+  rel_id_corretor corretor @relation("visita_id_corretor", fields: [id_corretor], references: [id_corretor], onDelete: Restrict, onUpdate: Cascade)
+  id_status_visita Int 
+  rel_id_status_visita status_visita @relation("visita_id_status_visita", fields: [id_status_visita], references: [id_status_visita], onDelete: Restrict, onUpdate: Cascade)
+  data_hora_inicio DateTime @db.Timestamp(3)
+  data_hora_fim DateTime @db.Timestamp(3)
+  observacoes String? 
+  criado_em DateTime @default(now()) @db.Timestamp(3)
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamp(3)
+  back_historico_visita_id_visita historico_visita[] @relation("historico_visita_id_visita")
+  @@index([id_cliente])
+  @@index([id_imovel])
+  @@index([id_corretor])
+  @@index([id_status_visita])
+}
+
+model historico_visita {
+  id_historico_visita Int @default(autoincrement()) @id 
+  id_visita Int 
+  rel_id_visita visita @relation("historico_visita_id_visita", fields: [id_visita], references: [id_visita], onDelete: Restrict, onUpdate: Cascade)
+  id_usuario Int 
+  rel_id_usuario usuario @relation("historico_visita_id_usuario", fields: [id_usuario], references: [id_usuario], onDelete: Restrict, onUpdate: Cascade)
+  id_status_anterior Int? 
+  rel_id_status_anterior status_visita? @relation("historico_visita_id_status_anterior", fields: [id_status_anterior], references: [id_status_visita], onDelete: Restrict, onUpdate: Cascade)
+  id_status_novo Int 
+  rel_id_status_novo status_visita @relation("historico_visita_id_status_novo", fields: [id_status_novo], references: [id_status_visita], onDelete: Restrict, onUpdate: Cascade)
+  tipo_evento String @db.VarChar(30)
+  data_hora_anterior DateTime? @db.Timestamp(3)
+  data_hora_nova DateTime? @db.Timestamp(3)
+  motivo String? 
+  data_registro DateTime @default(now()) @db.Timestamp(3)
+  @@index([id_visita])
+  @@index([id_usuario])
+  @@index([id_status_anterior])
+  @@index([id_status_novo])
+}
+
+model status_negociacao {
+  id_status_negociacao Int @default(autoincrement()) @id 
+  nome String @unique @db.VarChar(30)
+  back_negociacao_id_status_negociacao negociacao[] @relation("negociacao_id_status_negociacao")
+}
+
+model tipo_proposta {
+  id_tipo_proposta Int @default(autoincrement()) @id 
+  nome String @unique @db.VarChar(30)
+  back_proposta_id_tipo_proposta proposta[] @relation("proposta_id_tipo_proposta")
+}
+
+model status_proposta {
+  id_status_proposta Int @default(autoincrement()) @id 
+  nome String @unique @db.VarChar(30)
+  back_proposta_id_status_proposta proposta[] @relation("proposta_id_status_proposta")
+}
+
+model negociacao {
+  id_negociacao Int @default(autoincrement()) @id 
+  id_imovel Int 
+  rel_id_imovel imovel @relation("negociacao_id_imovel", fields: [id_imovel], references: [id_imovel], onDelete: Restrict, onUpdate: Cascade)
+  id_cliente Int 
+  rel_id_cliente cliente @relation("negociacao_id_cliente", fields: [id_cliente], references: [id_cliente], onDelete: Restrict, onUpdate: Cascade)
+  id_corretor Int 
+  rel_id_corretor corretor @relation("negociacao_id_corretor", fields: [id_corretor], references: [id_corretor], onDelete: Restrict, onUpdate: Cascade)
+  id_status_negociacao Int 
+  rel_id_status_negociacao status_negociacao @relation("negociacao_id_status_negociacao", fields: [id_status_negociacao], references: [id_status_negociacao], onDelete: Restrict, onUpdate: Cascade)
+  id_proposta_final Int? 
+  rel_id_proposta_final proposta? @relation("negociacao_id_proposta_final", fields: [id_proposta_final], references: [id_proposta], onDelete: Restrict, onUpdate: Cascade)
+  data_abertura DateTime @default(now()) @db.Timestamp(3)
+  data_encerramento DateTime? @db.Timestamp(3)
+  motivo_encerramento String? 
+  criado_em DateTime @default(now()) @db.Timestamp(3)
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamp(3)
+  back_proposta_id_negociacao proposta[] @relation("proposta_id_negociacao")
+  back_historico_negociacao_id_negociacao historico_negociacao[] @relation("historico_negociacao_id_negociacao")
+  @@index([id_imovel])
+  @@index([id_cliente])
+  @@index([id_corretor])
+  @@index([id_status_negociacao])
+  @@index([id_proposta_final])
+}
+
+model proposta {
+  back_negociacao_id_proposta_final negociacao[] @relation("negociacao_id_proposta_final")
+  id_proposta Int @default(autoincrement()) @id 
+  id_negociacao Int 
+  rel_id_negociacao negociacao @relation("proposta_id_negociacao", fields: [id_negociacao], references: [id_negociacao], onDelete: Restrict, onUpdate: Cascade)
+  id_tipo_proposta Int 
+  rel_id_tipo_proposta tipo_proposta @relation("proposta_id_tipo_proposta", fields: [id_tipo_proposta], references: [id_tipo_proposta], onDelete: Restrict, onUpdate: Cascade)
+  id_status_proposta Int 
+  rel_id_status_proposta status_proposta @relation("proposta_id_status_proposta", fields: [id_status_proposta], references: [id_status_proposta], onDelete: Restrict, onUpdate: Cascade)
+  id_usuario Int 
+  rel_id_usuario usuario @relation("proposta_id_usuario", fields: [id_usuario], references: [id_usuario], onDelete: Restrict, onUpdate: Cascade)
+  valor Decimal @db.Decimal(14,2)
+  observacao String? 
+  data_hora DateTime @default(now()) @db.Timestamp(3)
+  back_historico_negociacao_id_proposta historico_negociacao[] @relation("historico_negociacao_id_proposta")
+  @@index([id_negociacao])
+  @@index([id_tipo_proposta])
+  @@index([id_status_proposta])
+  @@index([id_usuario])
+}
+
+model historico_negociacao {
+  id_historico_negociacao Int @default(autoincrement()) @id 
+  id_negociacao Int 
+  rel_id_negociacao negociacao @relation("historico_negociacao_id_negociacao", fields: [id_negociacao], references: [id_negociacao], onDelete: Restrict, onUpdate: Cascade)
+  id_proposta Int? 
+  rel_id_proposta proposta? @relation("historico_negociacao_id_proposta", fields: [id_proposta], references: [id_proposta], onDelete: Restrict, onUpdate: Cascade)
+  id_usuario Int 
+  rel_id_usuario usuario @relation("historico_negociacao_id_usuario", fields: [id_usuario], references: [id_usuario], onDelete: Restrict, onUpdate: Cascade)
+  evento String @db.VarChar(50)
+  descricao String? 
+  data_hora DateTime @default(now()) @db.Timestamp(3)
+  @@index([id_negociacao])
+  @@index([id_proposta])
+  @@index([id_usuario])
+}
+
+model ajuda_topico {
+  id_ajuda Int @default(autoincrement()) @id 
+  id_autor Int 
+  rel_id_autor usuario @relation("ajuda_topico_id_autor", fields: [id_autor], references: [id_usuario], onDelete: Restrict, onUpdate: Cascade)
+  titulo String @db.VarChar(150)
+  conteudo String 
+  funcionalidade String? @db.VarChar(100)
+  ordem_exibicao Int @default(0) 
+  ativo Boolean @default(true) 
+  atualizado_em DateTime @default(now()) @updatedAt @db.Timestamp(3)
+  @@index([id_autor])
+}
+
+model log_auditoria {
+  id_log BigInt @default(autoincrement()) @id 
+  id_usuario Int? 
+  rel_id_usuario usuario? @relation("log_auditoria_id_usuario", fields: [id_usuario], references: [id_usuario], onDelete: Restrict, onUpdate: Cascade)
+  entidade String @db.VarChar(100)
+  id_entidade BigInt 
+  acao String @db.VarChar(30)
+  dados_anteriores String? 
+  dados_novos String? 
+  ip_origem String? @db.VarChar(45)
+  data_hora DateTime @default(now()) @db.Timestamp(3)
+  @@index([id_usuario])
+}
+
+model sessao {
+  id_sessao String @id @db.VarChar(64)
+  id_usuario Int 
+  rel_id_usuario usuario @relation("sessao_id_usuario", fields: [id_usuario], references: [id_usuario], onDelete: Restrict, onUpdate: Cascade)
+  expira_em DateTime @db.Timestamp(3)
+  revogado_em DateTime? @db.Timestamp(3)
+  @@index([id_usuario])
+}
+
+model imagem_imovel {
+  id_imagem Int @default(autoincrement()) @id 
+  id_imovel Int 
+  rel_id_imovel imovel @relation("imagem_imovel_id_imovel", fields: [id_imovel], references: [id_imovel], onDelete: Restrict, onUpdate: Cascade)
+  chave String @unique @db.VarChar(255)
+  mime String @db.VarChar(50)
+  criado_em DateTime @default(now()) @db.Timestamp(3)
+  @@index([id_imovel])
+}
+
+model notificacao {
+  id_notificacao Int @default(autoincrement()) @id 
+  id_usuario Int 
+  rel_id_usuario usuario @relation("notificacao_id_usuario", fields: [id_usuario], references: [id_usuario], onDelete: Restrict, onUpdate: Cascade)
+  mensagem String 
+  lida_em DateTime? @db.Timestamp(3)
+  criado_em DateTime @default(now()) @db.Timestamp(3)
+  @@index([id_usuario])
+}

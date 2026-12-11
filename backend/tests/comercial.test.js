@@ -1,0 +1,12 @@
+import {test,expect,afterAll} from 'vitest';
+import request from 'supertest';
+import {app} from '../src/app.js';
+import {prisma as db} from '../src/database/prisma.js';
+import {documento,telefone,cep} from '../src/validators/comercial.js';
+import {env} from '../src/config/env.js';
+import {hashSenha} from '../src/services/seguranca.js';
+import {randomUUID} from 'node:crypto';
+let uid;
+afterAll(async()=>{if(uid){await db.log_auditoria.deleteMany({where:{id_usuario:uid}});await db.sessao.deleteMany({where:{id_usuario:uid}});await db.tentativa_login.deleteMany({where:{id_usuario:uid}});await db.usuario.delete({where:{id_usuario:uid}});}await db.$disconnect();});
+test('validadores comerciais',()=>{expect(documento('11111111111')).toBe(false);expect(documento('529.982.247-25')).toBe(true);expect(telefone.safeParse('123').success).toBe(false);expect(cep.safeParse('56500-000').success).toBe(true);});
+test('rotas comerciais protegidas e validação de valor',async()=>{const a=request.agent(app),origin=new URL(env.FRONTEND_URL).origin;for(const p of ['clientes','visitas','atendimentos','imoveis','proprietarios','corretores','notificacoes'])expect((await a.get('/api/v1/'+p)).status).toBe(401);const p=await db.perfil.findUniqueOrThrow({where:{nome:'Administrador'}});const email=`teste-${randomUUID()}@example.invalid`,senha='Teste-Local-1234';const u=await db.usuario.create({data:{nome:'Teste comercial',email,senha_hash:await hashSenha(senha),id_perfil:p.id_perfil}});uid=u.id_usuario;expect((await a.post('/api/v1/auth/login').set('Origin',origin).send({email,senha})).status).toBe(200);for(const p of ['clientes','visitas','atendimentos','imoveis','proprietarios','corretores','notificacoes'])expect((await a.get('/api/v1/'+p)).status).toBe(200);expect((await a.post('/api/v1/imoveis').set('Origin',origin).send({valor:0})).status).toBe(400);expect((await a.post('/api/v1/proprietarios').set('Origin',origin).send({nome:'Teste',cpf_cnpj:'11111111111',telefone:'123'})).status).toBe(400);},30000);

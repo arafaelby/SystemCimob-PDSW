@@ -1,0 +1,13 @@
+import {randomBytes,createHash} from 'node:crypto';
+import bcrypt from 'bcryptjs';
+import {z} from 'zod';
+export const token=()=>randomBytes(32).toString('hex');
+export const hashToken=v=>createHash('sha256').update(v).digest('hex');
+export const senha=z.string().min(8).refine(v=>Buffer.byteLength(v)<=72,'Máximo de 72 bytes');
+export const email=z.string().trim().toLowerCase().email().max(255);
+export const hashSenha=v=>bcrypt.hash(v,12);
+export const erro=(status,message)=>Object.assign(new Error(message),{status});
+export const selecao={id_usuario:true,nome:true,email:true,ativo:true,id_perfil:true,criado_em:true,atualizado_em:true,rel_id_perfil:{select:{nome:true}}};
+export const publico=u=>({id:u.id_usuario,nome:u.nome,email:u.email,ativo:u.ativo,id_perfil:u.id_perfil,perfil:u.rel_id_perfil.nome,criadoEm:u.criado_em,atualizadoEm:u.atualizado_em});
+export const auditar=(tx,req,acao,id,antes=null,depois=null,autor=req.usuario?.id??null)=>tx.log_auditoria.create({data:{id_usuario:autor,entidade:'usuario',id_entidade:BigInt(id),acao,dados_anteriores:antes?JSON.stringify(antes):null,dados_novos:depois?JSON.stringify(depois):null,ip_origem:req.ip?.slice(0,45)}});
+export const serial=async(db,fn)=>{for(let i=0;;i++){try{return await db.$transaction(fn,{isolationLevel:'Serializable'});}catch(e){if(e.code!=='P2034'||i>=3)throw e;}}};
