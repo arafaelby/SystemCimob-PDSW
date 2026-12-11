@@ -10,7 +10,7 @@ export function RedefinirSenha() {
   const [confirmacao,setConfirmacao] = useState("");
   const [mostrar,setMostrar] = useState(false);
   const [resultado,setResultado] = useState(null);
-  function enviar(evento){evento.preventDefault();setResultado(redefinirSenha(token,senha,confirmacao));}
+  async function enviar(evento){evento.preventDefault();setResultado(await redefinirSenha(token,senha,confirmacao));}
   return <div className="auth-page">
     <header className="auth-topbar"><Link className="auth-brand" to="/"><span className="auth-brand-mark">▣</span>SystemCImob</Link><span className="auth-support">ⓘ &nbsp;Suporte técnico</span></header>
     <main className="auth-center"><section className="auth-card auth-reset-card">

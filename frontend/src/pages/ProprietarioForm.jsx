@@ -1,3 +1,4 @@
+import { api } from "../services/api";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
@@ -9,30 +10,25 @@ const VAZIO = { nome: "", documento: "", email: "", telefone: "", ativo: true };
 
 export function ProprietarioForm() {
   const { id } = useParams();
-  const { dados, alterar } = useDados();
+  const { dados, atualizar } = useDados();
   const { usuario } = useAuth();
   const navegar = useNavigate();
   const atual = dados.proprietarios.find((item) => item.id === Number(id));
   const [form, setForm] = useState(atual || VAZIO);
   const imoveis = dados.imoveis.filter((item) => item.proprietarioId === atual?.id);
 
-  function salvar(evento) {
+  async function salvar(evento) {
     evento.preventDefault();
     const documentoValido = somenteDigitos(form.documento).length === 11 ? cpfValido(form.documento) : cnpjValido(form.documento);
     if (!documentoValido) { window.alert("Informe um CPF ou CNPJ válido."); return; }
     if (form.email.trim() && !emailValido(form.email)) { window.alert("Informe um e-mail válido."); return; }
     if (!telefoneValido(form.telefone)) { window.alert("Informe um telefone válido com DDD."); return; }
-    alterar((base) => {
-      if (atual) {
-        const indice = base.proprietarios.findIndex((item) => item.id === atual.id);
-        base.proprietarios[indice] = { ...form, id: atual.id };
-        registrarLog(base, usuario, "PROPRIETARIO", atual.id, "UPDATE", `Atualizou o proprietário ${form.nome}.`);
-      } else {
-        const novoId = proximoId(base.proprietarios);
-        base.proprietarios.unshift({ ...form, id: novoId, ativo: true });
-        registrarLog(base, usuario, "PROPRIETARIO", novoId, "INSERT", `Cadastrou o proprietário ${form.nome}.`);
-      }
-    });
+    try {
+      const body={nome:form.nome,cpf_cnpj:form.documento,email:form.email||null,telefone:form.telefone};
+      if(atual && !form.ativo) await api(`/proprietarios/${atual.id}`,'DELETE');
+      else await api(atual?`/proprietarios/${atual.id}`:'/proprietarios',atual?'PATCH':'POST',body);
+      await atualizar();
+    } catch(e){window.alert(e.message);return;}
     navegar("/proprietarios");
   }
 

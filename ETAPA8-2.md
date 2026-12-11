@@ -1,0 +1,4 @@
+# Etapa 8.2
+Substituir backend e frontend preservando .env, node_modules e uploads. Sem migrations ou seed. Reiniciar ambos os servidores. GET http://localhost:3000/api/v1/versao deve retornar 8.2. Executar npm test (13 testes definidos) e npm run build no frontend.
+Histórico: união dos quatro históricos existentes, filtro por tipo, paginação SQL 10/25/50. Dashboard: períodos móveis de 7/30/90 dias sobre criação de imóveis e visitas, data de propostas e abertura de negociações; próximas visitas continuam futuras independentemente do período. Disponibilidade: rota priorizada, botão de nova tentativa. A causa do 404 no ambiente do usuário não foi reproduzida; a rota já existia no ZIP anterior. Verificar versão do servidor antes de testar.
+Validação local: sintaxe JS e JSX alterado. PostgreSQL e build Vite não executados. SMTP, Playwright, demais listagens e documentação final pendentes.

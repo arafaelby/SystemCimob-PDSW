@@ -5,12 +5,12 @@ import { Rotas } from "./routes/Rotas";
 
 export default function App() {
   return (
-    <ProvedorDados>
-      <ProvedorAuth>
-        <BrowserRouter>
+    <ProvedorAuth>
+      <BrowserRouter>
+        <ProvedorDados>
           <Rotas />
-        </BrowserRouter>
-      </ProvedorAuth>
-    </ProvedorDados>
+        </ProvedorDados>
+      </BrowserRouter>
+    </ProvedorAuth>
   );
 }

@@ -1,3 +1,4 @@
+import { Children, useState } from "react";
 
 export function Cabecalho({ titulo, descricao, acoes, mostrarAtualizar = true }) {
   return (
@@ -58,8 +59,15 @@ export function Selo({ valor }) {
   return <span className={`selo ${classe}`}>{valor}</span>;
 }
 
-export function Tabela({ colunas, children, vazia, quantidade }) {
-  if (!quantidade) return <p className="vazio">{vazia}</p>;
+export function Tabela({ colunas, children, vazia, quantidade, paginar = true, consulta }) {
+  const [limite, setLimite] = useState(10);
+  const [pagina, setPagina] = useState(1);
+  const linhas = Children.toArray(children);
+  const total = linhas.length;
+  const paginas = Math.max(1, Math.ceil(total / limite));
+  const atual = Math.min(pagina, paginas);
+
+  if (!quantidade && !consulta) return <p className="vazio">{vazia}</p>;
   return (
     <div className="tabela-envoltorio">
       <table className="dados">
@@ -70,8 +78,15 @@ export function Tabela({ colunas, children, vazia, quantidade }) {
             ))}
           </tr>
         </thead>
-        <tbody>{children}</tbody>
+        <tbody>{paginar && !consulta ? linhas.slice((atual - 1) * limite, atual * limite) : children}</tbody>
       </table>
+      {consulta && <PaginacaoApi consulta={consulta}/>}
+      {paginar && !consulta && <div className="grupo-botoes" style={{padding: 12, flexWrap: "wrap"}}>
+        <label>Registros por página <select value={limite} onChange={e => {setLimite(Number(e.target.value)); setPagina(1);}}>{[10,25,50].map(n => <option key={n}>{n}</option>)}</select></label>
+        <button type="button" disabled={atual === 1} onClick={() => setPagina(atual - 1)}>Anterior</button>
+        <span>Página {atual} de {paginas} · {total ? (atual - 1) * limite + 1 : 0}–{Math.min(atual * limite, total)} de {total} registros</span>
+        <button type="button" disabled={atual >= paginas} onClick={() => setPagina(atual + 1)}>Próxima</button>
+      </div>}
     </div>
   );
 }
@@ -79,3 +94,5 @@ export function Tabela({ colunas, children, vazia, quantidade }) {
 export function nomeDe(lista, id, campo = "nome") {
   return lista.find((item) => item.id === Number(id))?.[campo] ?? "—";
 }
+
+export function PaginacaoApi({consulta:c}) {return <div className="grupo-botoes" style={{padding:12,flexWrap:"wrap"}}>{c.erro && <p role="alert">{c.erro}</p>}{c.carregando && <span>Consultando página...</span>}<label>Registros por página <select value={c.limite} onChange={e=>c.setLimite(Number(e.target.value))}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label><button type="button" disabled={c.carregando||c.pagina<=1} onClick={()=>c.setPagina(c.pagina-1)}>Anterior</button><span>Página {c.pagina} de {Math.max(1,Math.ceil(c.total/c.limite))} · {c.total} registros</span><button type="button" disabled={c.carregando||c.pagina*c.limite>=c.total} onClick={()=>c.setPagina(c.pagina+1)}>Próxima</button></div>}

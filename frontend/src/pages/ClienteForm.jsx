@@ -1,3 +1,4 @@
+import {api,catalogo} from "../services/api";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
@@ -21,20 +22,25 @@ const VAZIO = {
 
 export function ClienteForm() {
   const { id } = useParams();
-  const { dados, alterar } = useDados();
+  const { dados, atualizar } = useDados();
   const { usuario } = useAuth();
   const navegar = useNavigate();
   const atual = dados.clientes.find((item) => item.id === Number(id));
   const [form, setForm] = useState(atual || {
     ...VAZIO,
-    corretorId: usuario.perfil === "Corretor" ? usuario.id : "",
+    corretorId: usuario.perfil === "Corretor" ? dados.corretores[0]?.id || "" : "",
   });
   const [atendimento, setAtendimento] = useState({ canal: "Telefone", descricao: "", imovelId: "" });
   const [erro, setErro] = useState("");
-  const corretores = dados.usuarios.filter((item) => item.perfil === "Corretor" && item.ativo);
+  const corretores = dados.corretores.filter(item=>item.ativo);
   const historico = dados.atendimentos.filter((item) => item.clienteId === atual?.id);
 
-  function salvar(evento) {
+  const [limiteHistorico, setLimiteHistorico] = useState(10);
+  const [paginaHistorico, setPaginaHistorico] = useState(1);
+  const paginasHistorico = Math.max(1, Math.ceil(historico.length / limiteHistorico));
+  const paginaAtual = Math.min(paginaHistorico, paginasHistorico);
+
+  async function salvar(evento) {
     evento.preventDefault();
     if (!cpfValido(form.cpf)) { setErro("Informe um CPF válido."); return; }
     if (form.email.trim() && !emailValido(form.email)) { setErro("Informe um e-mail válido."); return; }
@@ -43,39 +49,13 @@ export function ClienteForm() {
       setErro("Registre o consentimento do cliente para tratar os dados pessoais.");
       return;
     }
-    alterar((base) => {
-      const registro = {
-        ...form,
-        corretorId: form.corretorId ? Number(form.corretorId) : null,
-        imoveisInteresse: form.imoveisInteresse.map(Number),
-      };
-      if (atual) {
-        const indice = base.clientes.findIndex((item) => item.id === atual.id);
-        base.clientes[indice] = { ...registro, id: atual.id };
-        registrarLog(base, usuario, "CLIENTE", atual.id, "UPDATE", `Atualizou o cliente ${form.nome}.`);
-      } else {
-        const novoId = proximoId(base.clientes);
-        base.clientes.unshift({ ...registro, id: novoId });
-        registrarLog(base, usuario, "CLIENTE", novoId, "INSERT", `Cadastrou o cliente ${form.nome}.`);
-      }
-    });
-    navegar("/clientes");
+    try{const p=form.preferencia;const body={nome:form.nome,cpf:form.cpf,email:form.email||null,telefone:form.telefone,id_origem:await catalogo('/clientes/catalogos','origens',form.origem,'id_origem'),id_corretor:form.corretorId?Number(form.corretorId):null,consentimento_lgpd:form.consentimentoLgpd,preferencias:[{id_tipo_imovel:await catalogo('/clientes/catalogos','tipos',p.tipo,'id_tipo_imovel'),finalidade:p.finalidade,valor_min:p.valorMin?Number(p.valorMin):null,valor_max:p.valorMax?Number(p.valorMax):null,quartos_min:p.quartosMin?Number(p.quartosMin):null,bairro_cidade:p.bairroCidade}],imoveis:form.imoveisInteresse.map(Number)};await api(atual?`/clientes/${atual.id}`:'/clientes',atual?'PATCH':'POST',body);await atualizar();navegar('/clientes')}catch(e){setErro(e.message)}
   }
 
-  function registrarAtendimento(evento) {
+  async function registrarAtendimento(evento) {
     evento.preventDefault();
     if (!atendimento.descricao.trim()) return;
-    alterar((base) => {
-      base.atendimentos.unshift({
-        id: proximoId(base.atendimentos),
-        clienteId: atual.id,
-        corretorId: usuario.perfil === "Corretor" ? usuario.id : Number(form.corretorId) || usuario.id,
-        imovelId: atendimento.imovelId ? Number(atendimento.imovelId) : null,
-        canal: atendimento.canal,
-        descricao: atendimento.descricao,
-        dataHora: new Date().toISOString(),
-      });
-    });
+    try{await api('/atendimentos','POST',{id_cliente:atual.id,id_corretor:Number(form.corretorId),id_imovel:atendimento.imovelId?Number(atendimento.imovelId):null,canal:atendimento.canal,descricao:atendimento.descricao});await atualizar()}catch(e){setErro(e.message);return}
     setAtendimento({ canal: "Telefone", descricao: "", imovelId: "" });
   }
 
@@ -142,13 +122,19 @@ export function ClienteForm() {
         <article className="painel-bloco" style={{ marginTop: 16 }}>
           <h2>Histórico de atendimentos</h2>
           <ul className="lista-simples">
-            {historico.map((item) => (
+            {historico.slice((paginaAtual - 1) * limiteHistorico, paginaAtual * limiteHistorico).map((item) => (
               <li key={item.id}>
                 <div><strong>{item.canal}</strong><div>{item.descricao}</div></div>
                 <span>{dataHora(item.dataHora)}</span>
               </li>
             ))}
           </ul>
+          <div className="grupo-botoes" style={{padding: 12, flexWrap: "wrap"}}>
+            <label>Registros por página <select value={limiteHistorico} onChange={e => {setLimiteHistorico(Number(e.target.value)); setPaginaHistorico(1);}}>{[10,25,50].map(n => <option key={n}>{n}</option>)}</select></label>
+            <button type="button" disabled={paginaAtual === 1} onClick={() => setPaginaHistorico(paginaAtual - 1)}>Anterior</button>
+            <span>Página {paginaAtual} de {paginasHistorico} · {historico.length ? (paginaAtual - 1) * limiteHistorico + 1 : 0}–{Math.min(paginaAtual * limiteHistorico, historico.length)} de {historico.length} registros</span>
+            <button type="button" disabled={paginaAtual >= paginasHistorico} onClick={() => setPaginaHistorico(paginaAtual + 1)}>Próxima</button>
+          </div>
           <form onSubmit={registrarAtendimento} className="grade-form" style={{ marginTop: 12 }}>
             <Campo rotulo="Canal">
               <select value={atendimento.canal} onChange={(e) => setAtendimento({ ...atendimento, canal: e.target.value })}>

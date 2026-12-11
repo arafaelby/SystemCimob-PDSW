@@ -1,12 +1,13 @@
-import { useState } from "react";
+import {api,enviarImagem} from "../services/api";
+import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useDados } from "../hooks/useDados";
 import { mascararCep, proximoId, registrarLog, cepValido } from "../utils/formatar";
 import { Cabecalho, Campo } from "../components/Interface";
 
-const TIPOS = ["Casa", "Apartamento", "Terreno", "Sala Comercial", "Kitnet"];
-const CARACTERISTICAS = ["Piscina", "Varanda", "Elevador", "Quintal", "Garagem coberta", "Área de lazer"];
+const TIPOS_PADRAO = ["Casa", "Apartamento", "Terreno", "Sala Comercial", "Kitnet"];
+const CARACTERISTICAS_PADRAO = ["Piscina", "Varanda", "Elevador", "Quintal", "Garagem coberta", "Área de lazer"];
 const VAZIO = {
   titulo: "",
   descricao: "",
@@ -26,18 +27,22 @@ const VAZIO = {
 
 export function ImovelForm() {
   const { id } = useParams();
-  const { dados, alterar } = useDados();
+  const { dados, atualizar } = useDados();
   const { usuario } = useAuth();
   const navegar = useNavigate();
   const atual = dados.imoveis.find((item) => item.id === Number(id));
   const [form, setForm] = useState(atual ? { ...atual, valor: String(atual.valor), area: String(atual.area || "") } : {
     ...VAZIO,
-    corretorId: usuario.perfil === "Corretor" ? usuario.id : "",
+    corretorId: usuario.perfil === "Corretor" ? dados.corretores[0]?.id || "" : "",
   });
   const [erro, setErro] = useState("");
   const [buscandoCep, setBuscandoCep] = useState(false);
   const [imagem, setImagem] = useState(atual?.imagem || "");
-  const corretores = dados.usuarios.filter((item) => item.perfil === "Corretor" && item.ativo);
+  const corretores = dados.corretores.filter(item=>item.ativo);
+  const [catalogos,setCatalogos]=useState(null),[arquivo,setArquivo]=useState(null),[salvando,setSalvando]=useState(false);
+  useEffect(()=>{api('/imoveis/catalogos').then(c=>{setCatalogos(c);if(atual)setForm(f=>({...f,caracteristicas:c.caracteristicas.filter(x=>atual.back_imovel_caracteristica_id_imovel?.some(y=>y.id_caracteristica===x.id_caracteristica)).map(x=>x.nome)}))}).catch(e=>setErro(e.message))},[atual?.id]);
+  const TIPOS=catalogos?.tipos.map(x=>x.nome)||TIPOS_PADRAO;
+  const CARACTERISTICAS=catalogos?.caracteristicas.map(x=>x.nome)||CARACTERISTICAS_PADRAO;
   const podeTrocarCorretor = usuario.perfil !== "Corretor";
 
   function alterarCampo(campo, valor) {
@@ -54,11 +59,9 @@ export function ImovelForm() {
     if (!cepValido(cep)) { setErro("Informe um CEP válido com 8 números."); return; }
     setBuscandoCep(true);
     try {
-      const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
-      if (!resposta.ok) throw new Error("Falha ao consultar o CEP.");
-      const endereco = await resposta.json();
+      const endereco = await api(`/imoveis/cep/${cep}`);
       if (endereco.erro) { setErro("CEP não encontrado. Confira os números informados."); return; }
-      setForm(anterior => ({ ...anterior, endereco: { ...anterior.endereco, logradouro: endereco.logradouro || anterior.endereco.logradouro, bairro: endereco.bairro || anterior.endereco.bairro, cidade: endereco.localidade || anterior.endereco.cidade, uf: endereco.uf || anterior.endereco.uf } }));
+      setForm(anterior => ({ ...anterior, endereco: { ...anterior.endereco, logradouro: endereco.logradouro || anterior.endereco.logradouro, bairro: endereco.bairro || anterior.endereco.bairro, cidade: endereco.cidade || anterior.endereco.cidade, uf: endereco.uf || anterior.endereco.uf } }));
       setErro("");
     } catch { setErro("Não foi possível consultar o CEP agora. Preencha o endereço manualmente."); }
     finally { setBuscandoCep(false); }
@@ -79,14 +82,15 @@ export function ImovelForm() {
   function selecionarImagem(evento) {
     const arquivo = evento.target.files?.[0];
     if (!arquivo) return;
-    if (!arquivo.type.startsWith("image/")) { setErro("Selecione um arquivo de imagem válido."); return; }
+    if (!["image/jpeg","image/png","image/webp"].includes(arquivo.type)) { setErro("Selecione um arquivo de imagem válido."); return; }
     if (arquivo.size > 3 * 1024 * 1024) { setErro("A imagem deve ter no máximo 3 MB."); return; }
+    setArquivo(arquivo);
     const leitor = new FileReader();
     leitor.onload = () => setImagem(String(leitor.result));
     leitor.readAsDataURL(arquivo);
   }
 
-  function salvar(evento) {
+  async function salvar(evento) {
     evento.preventDefault();
     if (!form.titulo.trim() || !form.endereco.logradouro.trim() || !form.endereco.bairro.trim() || !form.proprietarioId || !form.corretorId) {
       setErro("Preencha título, endereço, proprietário e corretor responsável.");
@@ -101,50 +105,16 @@ export function ImovelForm() {
     if (!cepValido(form.endereco.cep)) { setErro("Informe um CEP válido com 8 números."); return; }
     if (form.finalidade === "Venda" && form.situacao === "Alugado") { setErro("Um imóvel com finalidade Venda não pode estar com situação Alugado."); return; }
     if (form.finalidade === "Locação" && form.situacao === "Vendido") { setErro("Um imóvel com finalidade Locação não pode estar com situação Vendido."); return; }
-    alterar((base) => {
-      const registro = {
-        ...form,
-        imagem,
-        valor: valorNumerico,
-        area: form.area ? Number(form.area) : null,
-        proprietarioId: Number(form.proprietarioId),
-        corretorId: Number(form.corretorId),
-        quartos: Number(form.quartos),
-        banheiros: Number(form.banheiros),
-        vagas: Number(form.vagas),
-        atualizadoEm: new Date().toISOString(),
-      };
-      if (atual) {
-        const indice = base.imoveis.findIndex((item) => item.id === atual.id);
-        if (base.imoveis[indice].situacao !== registro.situacao) {
-          base.historicosSituacao.unshift({
-            id: proximoId(base.historicosSituacao),
-            imovelId: atual.id,
-            anterior: base.imoveis[indice].situacao,
-            nova: registro.situacao,
-            usuarioNome: usuario.nome,
-            dataHora: new Date().toISOString(),
-          });
-        }
-        base.imoveis[indice] = { ...base.imoveis[indice], ...registro };
-        registrarLog(base, usuario, "IMOVEL", atual.id, "UPDATE", `Atualizou o imóvel ${registro.titulo}.`);
-      } else {
-        const novoId = proximoId(base.imoveis);
-        base.imoveis.unshift({ ...registro, id: novoId, ativo: true, criadoEm: new Date().toISOString() });
-        registrarLog(base, usuario, "IMOVEL", novoId, "INSERT", `Cadastrou o imóvel ${registro.titulo}.`);
-      }
-    });
-    navegar("/imoveis");
+    if(salvando||!catalogos)return;
+    setSalvando(true);let registro;
+    try{const e=form.endereco;const body={titulo:form.titulo,descricao:form.descricao||null,id_tipo_imovel:catalogos.tipos.find(x=>x.nome===form.tipo)?.id_tipo_imovel,id_situacao:catalogos.situacoes.find(x=>x.nome===form.situacao)?.id_situacao,finalidade:form.finalidade,valor:valorNumerico,area_m2:form.area?Number(form.area):null,quartos:Number(form.quartos),banheiros:Number(form.banheiros),vagas:Number(form.vagas),endereco:{cep:e.cep,logradouro:e.logradouro,numero:e.numero,bairro:e.bairro,cidade:e.cidade,uf:e.uf,complemento:e.complemento||null},id_proprietario:Number(form.proprietarioId),...(podeTrocarCorretor?{id_corretor:Number(form.corretorId)}:{}),caracteristicas:catalogos.caracteristicas.filter(x=>form.caracteristicas.includes(x.nome)).map(x=>x.id_caracteristica)};
+      registro=await api(atual?`/imoveis/${atual.id}`:'/imoveis',atual?'PATCH':'POST',body);
+      if(arquivo)await enviarImagem(registro.id_imovel,arquivo);
+      if(arquivo||!imagem)for(const img of atual?.back_imagem_imovel_id_imovel||[])await api(`/imoveis/${atual.id}/imagens/${img.id_imagem}`,'DELETE');
+      await atualizar();navegar('/imoveis');
+    }catch(e){if(registro){await atualizar();alert('Imóvel salvo, mas houve falha na imagem: '+e.message);navegar('/imoveis')}else setErro(e.message)}finally{setSalvando(false)}
   }
-
-  function excluir() {
-    if (!atual || !window.confirm("Excluir este imóvel da demonstração?")) return;
-    alterar((base) => {
-      base.imoveis = base.imoveis.filter((item) => item.id !== atual.id);
-      registrarLog(base, usuario, "IMOVEL", atual.id, "DELETE", `Excluiu o imóvel ${atual.titulo}.`);
-    });
-    navegar("/imoveis");
-  }
+  async function excluir(){if(!atual||!confirm('Desativar este imóvel?'))return;try{await api(`/imoveis/${atual.id}`,'DELETE');await atualizar();navegar('/imoveis')}catch(e){setErro(e.message)}}
 
   return (
     <>
@@ -160,7 +130,7 @@ export function ImovelForm() {
           </Campo>
           <Campo rotulo="Finalidade">
             <select value={form.finalidade} onChange={(e) => alterarCampo("finalidade", e.target.value)}>
-              {["Venda", "Locação", "Ambas"].map((item) => <option key={item}>{item}</option>)}
+              {["Venda", "Locação"].map((item) => <option key={item}>{item}</option>)}
             </select>
           </Campo>
           <Campo rotulo="Situação">
@@ -195,7 +165,7 @@ export function ImovelForm() {
             <div className="image-upload-panel">
               <div><strong>Imagens do imóvel</strong><p>Adicione uma foto principal para identificar o imóvel na listagem.</p></div>
               <label className="image-upload-button">+ Adicionar imagem<input type="file" accept="image/*" onChange={selecionarImagem} /></label>
-              {imagem ? <div className="property-image-preview"><img src={imagem} alt="Prévia do imóvel"/><button type="button" className="btn btn-danger" onClick={() => setImagem("")}>Remover imagem</button></div> : <div className="image-upload-empty">▧ &nbsp; Arraste uma imagem ou clique em Adicionar imagem</div>}
+              {imagem ? <div className="property-image-preview"><img src={imagem} alt="Prévia do imóvel"/><button type="button" className="btn btn-danger" onClick={() => {setImagem("");setArquivo(null)}}>Remover imagem</button></div> : <div className="image-upload-empty">▧ &nbsp; Arraste uma imagem ou clique em Adicionar imagem</div>}
             </div>
           </div>
           <div className="cheio">
@@ -214,7 +184,7 @@ export function ImovelForm() {
           </div>
         </div>
         <div className="grupo-botoes" style={{ marginTop: 16 }}>
-          <button className="botao" type="submit">Salvar</button>
+          <button className="botao" type="submit" disabled={salvando||!catalogos}>Salvar</button>
           <Link className="link-botao secundario" to="/imoveis">Cancelar</Link>
           {atual ? <button className="botao perigo" type="button" onClick={excluir}>Excluir</button> : null}
         </div>

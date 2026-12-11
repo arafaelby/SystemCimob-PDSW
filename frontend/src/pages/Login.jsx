@@ -3,12 +3,6 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 
-const CONTAS = [
-  ["Administrador", "ana.admin@systemcimob.local", "Admin@123"],
-  ["Gerente", "bruno.gerente@systemcimob.local", "Gerente@123"],
-  ["Corretor", "carla.corretor@systemcimob.local", "Corretor@123"],
-];
-
 function Icone({ tipo }) {
   const caminhos = {
     usuario: <><circle cx="12" cy="8" r="4" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></>,
@@ -44,10 +38,10 @@ export function Login() {
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [mensagem, setMensagem] = useState("");
 
-  function enviar(evento) {
+  async function enviar(evento) {
     evento.preventDefault();
 
-    const resultado = entrar(email, senha);
+    const resultado = await entrar(email, senha);
 
     if (resultado.ok) {
       navegar("/painel");
@@ -162,26 +156,7 @@ export function Login() {
               </button>
             </form>
             
-          <div className="login-contas">
-            <p>Contas de demonstração para a apresentação:</p>
-
-            {CONTAS.map(([perfil, conta, senhaConta]) => (
-              <button
-                key={conta}
-                type="button"
-                onClick={() => {
-                  setEmail(conta);
-                  setSenha(senhaConta);
-                  setMensagem("");
-                }}
-              >
-                <strong>{perfil}</strong>
-                <small>{conta} · {senhaConta}</small>
-              </button>
-            ))}
-          </div>
-
-            <div className="login-separador">
+          <div className="login-separador">
               <span>ou</span>
             </div>
 

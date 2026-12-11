@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import {usePaginaApi} from "../hooks/usePaginaApi";
+import {map} from "../context/DadosContext";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useDados } from "../hooks/useDados";
 import { moeda } from "../utils/formatar";
@@ -11,20 +13,14 @@ export function Imoveis() {
   const [situacao, setSituacao] = useState("");
   const [finalidade, setFinalidade] = useState("");
 
-  const lista = useMemo(() => dados.imoveis.filter((imovel) => {
-    const texto = `${imovel.titulo} ${imovel.endereco.bairro}`.toLowerCase();
-    const okBusca = texto.includes(busca.toLowerCase());
-    const okSituacao = !situacao || imovel.situacao === situacao;
-    const okFinalidade = !finalidade || imovel.finalidade === finalidade;
-    return okBusca && okSituacao && okFinalidade;
-  }), [dados.imoveis, busca, situacao, finalidade]);
-
+  const consulta=usePaginaApi("/imoveis?"+new URLSearchParams({busca,...(situacao?{situacao}:{}),...(finalidade?{finalidade}:{})}),dados);
+  const lista=consulta.dados.map(map.imoveis);
   return (
     <>
       <Cabecalho
         titulo="Imóveis"
-        descricao="Consulte, cadastre e acompanhe a situação de cada imóvel."
-        acoes={<Link className="link-botao" to="/imoveis/novo">+ Novo imóvel</Link>}
+        descricao="Consulte, cadastre e acompanhe a situação de cada imóvel." acoes={<Link className="link-botao" to="/imoveis/novo">+ Novo imóvel</Link>}
+        
       />
       <div className="filtros">
         <input placeholder="Buscar por título ou bairro" value={busca} onChange={(e) => setBusca(e.target.value)} />
@@ -34,10 +30,10 @@ export function Imoveis() {
         </select>
         <select value={finalidade} onChange={(e) => setFinalidade(e.target.value)}>
           <option value="">Todas as finalidades</option>
-          {["Venda", "Locação", "Ambas"].map((item) => <option key={item}>{item}</option>)}
+          {["Venda", "Locação"].map((item) => <option key={item}>{item}</option>)}
         </select>
       </div>
-      <Tabela
+      <Tabela consulta={consulta}
         quantidade={lista.length}
         vazia="Nenhum imóvel encontrado."
         colunas={["Imóvel", "Finalidade", "Bairro", "Valor", "Corretor", "Situação", ""]}
@@ -53,9 +49,9 @@ export function Imoveis() {
             <td>{imovel.finalidade}</td>
             <td>{imovel.endereco.bairro}</td>
             <td>{moeda(imovel.valor)}</td>
-            <td>{nomeDe(dados.usuarios, imovel.corretorId)}</td>
+            <td>{nomeDe(dados.corretores, imovel.corretorId)}</td>
             <td><Selo valor={imovel.situacao} /></td>
-            <td><Link to={`/imoveis/${imovel.id}`}>Abrir</Link></td>
+            <td><Link className="table-action" to={`/imoveis/${imovel.id}`}>Editar</Link></td>
           </tr>
         ))}
       </Tabela>

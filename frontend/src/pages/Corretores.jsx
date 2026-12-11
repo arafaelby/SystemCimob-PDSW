@@ -1,23 +1,22 @@
+import {usePaginaApi} from "../hooks/usePaginaApi";
+import {map} from "../context/DadosContext";
+import {api} from "../services/api";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useDados } from "../hooks/useDados";
 import { Cabecalho, Selo, Tabela } from "../components/Interface";
 
 export function Corretores() {
-  const { dados, alterar } = useDados();
+  const { dados, atualizar } = useDados();
   const [busca, setBusca] = useState("");
-  const corretores = dados.usuarios.filter((item) => item.perfil === "Corretor" && `${item.nome} ${item.email} ${item.creci}`.toLowerCase().includes(busca.toLowerCase()));
-  function excluir(item) {
-    const vinculos = dados.clientes.some(x => x.corretorId === item.id) || dados.visitas.some(x => x.corretorId === item.id) || dados.negociacoes.some(x => x.corretorId === item.id) || dados.imoveis.some(x => x.corretorId === item.id);
-    if (vinculos) { window.alert("Não é possível excluir este corretor porque existem registros vinculados a ele."); return; }
-    if (!window.confirm(`Deseja realmente excluir o corretor ${item.nome}?`)) return;
-    alterar(base => { base.usuarios = base.usuarios.filter(x => x.id !== item.id); });
-  }
+  const consulta=usePaginaApi("/corretores?busca="+encodeURIComponent(busca),dados);
+  const corretores=consulta.dados.map(map.corretores);
+  async function excluir(item){if(!confirm('Desativar corretor?'))return;try{await api(`/corretores/${item.id}`,'DELETE');await atualizar()}catch(e){alert(e.message)}}
   return (
     <>
       <Cabecalho titulo="Corretores" descricao="Gerencie os corretores, seus dados profissionais e suas atividades." acoes={<Link className="link-botao" to="/corretores/novo">+ Novo corretor</Link>} />
       <div className="filtros"><input placeholder="Pesquisar por nome, e-mail ou CRECI..." value={busca} onChange={(e) => setBusca(e.target.value)} /></div>
-      <Tabela quantidade={corretores.length} vazia="Nenhum corretor cadastrado." colunas={["Corretor", "CRECI", "Telefone", "Clientes", "Visitas", "Situação", "Ações"]}>
+      <Tabela consulta={consulta} quantidade={corretores.length} vazia="Nenhum corretor cadastrado." colunas={["Corretor", "CRECI", "Telefone", "Clientes", "Visitas", "Situação", "Ações"]}>
         {corretores.map((item) => (
           <tr key={item.id}>
             <td><strong>{item.nome}</strong><div>{item.email}</div></td>

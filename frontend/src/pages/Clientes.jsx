@@ -1,26 +1,17 @@
-import { useMemo, useState } from "react";
+import {usePaginaApi} from "../hooks/usePaginaApi";
+import {map} from "../context/DadosContext";
+import {api} from "../services/api";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../hooks/useAuth";
 import { useDados } from "../hooks/useDados";
 import { Cabecalho, Tabela, nomeDe } from "../components/Interface";
 
 export function Clientes() {
-  const { dados, alterar } = useDados();
-  const { usuario } = useAuth();
+  const { dados, atualizar } = useDados();
   const [busca, setBusca] = useState("");
-  const lista = useMemo(() => dados.clientes.filter((cliente) => {
-    const doCorretor = usuario.perfil !== "Corretor" || cliente.corretorId === usuario.id || !cliente.corretorId;
-    const texto = `${cliente.nome} ${cliente.telefone}`.toLowerCase().includes(busca.toLowerCase());
-    return doCorretor && texto;
-  }), [dados.clientes, busca, usuario]);
-
-  function excluir(cliente) {
-    const vinculos = dados.visitas.some(x => x.clienteId === cliente.id) || dados.negociacoes.some(x => x.clienteId === cliente.id) || (dados.atendimentos || []).some(x => x.clienteId === cliente.id);
-    if (vinculos) { window.alert("Não é possível excluir este cliente porque existem visitas, negociações ou atendimentos vinculados a ele."); return; }
-    if (!window.confirm(`Deseja realmente excluir o cliente ${cliente.nome}?`)) return;
-    alterar(base => { base.clientes = base.clientes.filter(x => x.id !== cliente.id); });
-  }
-
+  const consulta=usePaginaApi("/clientes?busca="+encodeURIComponent(busca),dados);
+  const lista=consulta.dados.map(map.clientes);
+  async function excluir(item){if(!confirm('Desativar cliente?'))return;try{await api(`/clientes/${item.id}`,'DELETE');await atualizar()}catch(e){alert(e.message)}}
   return (
     <>
       <Cabecalho
@@ -31,12 +22,12 @@ export function Clientes() {
       <div className="filtros">
         <input placeholder="Buscar por nome ou telefone" value={busca} onChange={(e) => setBusca(e.target.value)} />
       </div>
-      <Tabela quantidade={lista.length} vazia="Nenhum cliente encontrado." colunas={["Cliente", "Origem", "Corretor", "Interesses", "Ações"]}>
+      <Tabela consulta={consulta} quantidade={lista.length} vazia="Nenhum cliente encontrado." colunas={["Cliente", "Origem", "Corretor", "Interesses", "Ações"]}>
         {lista.map((cliente) => (
           <tr key={cliente.id}>
             <td><strong>{cliente.nome}</strong><div>{cliente.telefone}</div></td>
             <td>{cliente.origem}</td>
-            <td>{nomeDe(dados.usuarios, cliente.corretorId)}</td>
+            <td>{nomeDe(dados.corretores, cliente.corretorId)}</td>
             <td>{cliente.imoveisInteresse.length}</td>
             <td className="acoes-tabela"><Link className="table-action" to={`/clientes/${cliente.id}`}>Editar</Link><button type="button" className="table-action-btn excluir" onClick={() => excluir(cliente)}>Excluir</button></td>
           </tr>

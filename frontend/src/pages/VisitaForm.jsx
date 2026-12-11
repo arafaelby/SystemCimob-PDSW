@@ -1,3 +1,4 @@
+import {api,catalogo} from "../services/api";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
@@ -9,7 +10,7 @@ const STATUS = ["Agendada", "Realizada", "Cancelada", "Não realizada"];
 
 export function VisitaForm() {
   const { id } = useParams();
-  const { dados, alterar } = useDados();
+  const { dados, atualizar } = useDados();
   const { usuario } = useAuth();
   const navegar = useNavigate();
   const atual = dados.visitas.find((item) => item.id === Number(id));
@@ -20,7 +21,7 @@ export function VisitaForm() {
   } : {
     clienteId: "",
     imovelId: "",
-    corretorId: usuario.perfil === "Corretor" ? usuario.id : "",
+    corretorId: usuario.perfil === "Corretor" ? dados.corretores[0]?.id || "" : "",
     status: "Agendada",
     inicio: "",
     fim: "",
@@ -28,9 +29,9 @@ export function VisitaForm() {
   });
   const [erro, setErro] = useState("");
   const imoveisVisitaveis = dados.imoveis.filter((item) => ["Disponível", "Reservado"].includes(item.situacao) || item.id === Number(atual?.imovelId));
-  const corretores = dados.usuarios.filter((item) => item.perfil === "Corretor" && item.ativo);
+  const corretores = dados.corretores.filter(item=>item.ativo);
 
-  function salvar(evento) {
+  async function salvar(evento) {
     evento.preventDefault();
     if (!form.inicio || !form.fim || Number.isNaN(new Date(form.inicio).getTime()) || Number.isNaN(new Date(form.fim).getTime())) {
       setErro("Informe a data e o horário de início e fim da visita."); return;
@@ -46,26 +47,7 @@ export function VisitaForm() {
       setErro("Registre o motivo nas observações.");
       return;
     }
-    alterar((base) => {
-      const registro = {
-        ...form,
-        clienteId: Number(form.clienteId),
-        imovelId: Number(form.imovelId),
-        corretorId: Number(form.corretorId),
-        inicio: new Date(form.inicio).toISOString(),
-        fim: new Date(form.fim).toISOString(),
-      };
-      if (atual) {
-        const indice = base.visitas.findIndex((item) => item.id === atual.id);
-        base.visitas[indice] = { ...registro, id: atual.id };
-        registrarLog(base, usuario, "VISITA", atual.id, "UPDATE", `Atualizou a visita para ${registro.status}.`);
-      } else {
-        const novoId = proximoId(base.visitas);
-        base.visitas.unshift({ ...registro, id: novoId });
-        registrarLog(base, usuario, "VISITA", novoId, "INSERT", "Agendou uma visita.");
-      }
-    });
-    navegar("/visitas");
+    try{const body={id_cliente:Number(form.clienteId),id_imovel:Number(form.imovelId),id_corretor:Number(form.corretorId),id_status_visita:await catalogo('/visitas/catalogos','status',form.status,'id_status_visita'),data_hora_inicio:new Date(form.inicio).toISOString(),data_hora_fim:new Date(form.fim).toISOString(),observacoes:form.observacoes||null};await api(atual?`/visitas/${atual.id}`:'/visitas',atual?'PATCH':'POST',body);await atualizar();navegar('/visitas')}catch(e){setErro(e.message)}
   }
 
   return (

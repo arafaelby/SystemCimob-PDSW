@@ -1,3 +1,4 @@
+import {api,catalogo} from "../services/api";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
@@ -7,38 +8,27 @@ import { Cabecalho, Campo } from "../components/Interface";
 
 export function NegociacaoForm() {
   const { id } = useParams();
-  const { dados, alterar } = useDados();
+  const { dados, atualizar } = useDados();
   const { usuario } = useAuth();
   const navegar = useNavigate();
   const atual = dados.negociacoes.find((item) => item.id === Number(id));
   const [form, setForm] = useState(() => atual ? { clienteId: String(atual.clienteId), imovelId: String(atual.imovelId), corretorId: String(atual.corretorId) } : {
-    clienteId: "", imovelId: "", corretorId: usuario.perfil === "Corretor" ? String(usuario.id) : "",
+    clienteId: "", imovelId: "", corretorId: usuario.perfil === "Corretor" ? String(dados.corretores[0]?.id||"") : "",
   });
   const [erro, setErro] = useState("");
   const imoveis = dados.imoveis.filter((item) => item.situacao === "Disponível" || item.situacao === "Reservado");
-  const corretores = dados.usuarios.filter((item) => item.perfil === "Corretor" && item.ativo);
+  const corretores = dados.corretores.filter(item=>item.ativo);
 
   if (id && !atual) return <p className="vazio">Negociação não encontrada.</p>;
 
-  function salvar(evento) {
+  async function salvar(evento) {
     evento.preventDefault();
     const imovel = dados.imoveis.find((item) => item.id === Number(form.imovelId));
     if (!imovel || imovel.situacao === "Vendido" || imovel.situacao === "Alugado") {
       setErro("Imóvel vendido ou alugado não entra em nova negociação.");
       return;
     }
-    alterar((base) => {
-      if (atual) {
-        const registro = base.negociacoes.find((item) => item.id === atual.id);
-        Object.assign(registro, { clienteId: Number(form.clienteId), imovelId: Number(form.imovelId), corretorId: Number(form.corretorId) });
-        registrarLog(base, usuario, "NEGOCIACAO", atual.id, "UPDATE", `Atualizou a negociação do imóvel ${imovel.titulo}.`);
-      } else {
-        const novoId = proximoId(base.negociacoes);
-        base.negociacoes.unshift({ id: novoId, clienteId: Number(form.clienteId), imovelId: Number(form.imovelId), corretorId: Number(form.corretorId), status: "Aberta", abertura: new Date().toISOString(), encerramento: null, motivo: "" });
-        registrarLog(base, usuario, "NEGOCIACAO", novoId, "INSERT", `Abriu negociação do imóvel ${imovel.titulo}.`);
-      }
-    });
-    navegar("/propostas");
+    try{if(atual)throw Error('Vínculos da negociação não podem ser editados');await api('/negociacoes','POST',{id_cliente:Number(form.clienteId),id_imovel:Number(form.imovelId),id_corretor:Number(form.corretorId)});await atualizar();navegar('/propostas')}catch(e){setErro(e.message)}
   }
 
   return (

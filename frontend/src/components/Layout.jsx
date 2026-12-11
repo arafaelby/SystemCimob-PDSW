@@ -1,3 +1,5 @@
+
+import {api} from "../services/api";
 import {
   LayoutDashboard,
   House,
@@ -94,7 +96,9 @@ const ITENS = [
 
 export function Layout() {
   const { usuario, sair } = useAuth();
-  const { restaurar } = useDados();
+  const {dados,atualizar}=useDados();
+  async function ler(n){try{await api(`/notificacoes/${n.id_notificacao}/lida`,"PATCH");await atualizar()}catch(e){alert(e.message)}}
+  
   const navegar = useNavigate();
   const local = useLocation();
   const [notificacoes, setNotificacoes] = useState(false);
@@ -103,10 +107,7 @@ export function Layout() {
   const visiveis = ITENS.filter((item) => item.todos || item.perfis?.includes(usuario.perfil));
   const tituloAtual = visiveis.find((item) => local.pathname === item.para || local.pathname.startsWith(item.para + "/"))?.rotulo || "SystemCImob";
 
-  function encerrar() { sair(); navegar("/"); }
-  function restaurarDemonstracao() {
-    if (window.confirm("Isso apaga as alterações locais e restaura os dados de demonstração. Continuar?")) restaurar();
-  }
+  async function encerrar() { if(await sair()) navegar("/"); }
 
   return (
     <div className={`app-shell${menuMobile ? " sidebar-open" : ""}`}>
@@ -131,7 +132,7 @@ export function Layout() {
             <span className="profile-text"><strong>{usuario.nome}</strong><small>{usuario.perfil}</small></span>
             <span className="profile-chevron">⌄</span>
           </button>
-          {menuPerfil && <div className="profile-menu"><button onClick={restaurarDemonstracao}>Restaurar demonstração</button><button onClick={encerrar}>Sair do sistema</button></div>}
+          {menuPerfil && <div className="profile-menu"><button onClick={encerrar}>Sair do sistema</button></div>}
           <button className="logout-link" onClick={encerrar}><span>⇥</span> Sair</button>
         </div>
       </aside>
@@ -153,9 +154,9 @@ export function Layout() {
             onClick={() => setNotificacoes((v) => !v)}
           >
             <Bell size={20} strokeWidth={1.8} />
-            <i />
+            {dados.notificacoes.some(n=>!n.lida_em)&&<i />}
           </button>
-            {notificacoes && <div className="notification-popover"><strong>Notificações</strong><p>Você está em dia. Não há novos avisos.</p></div>}
+            {notificacoes && <div className="notification-popover"><strong>Notificações</strong>{!dados.notificacoes.length&&<p>Nenhuma notificação.</p>}{dados.notificacoes.map(n=><div key={n.id_notificacao}><p>{n.mensagem}</p>{!n.lida_em&&<button onClick={()=>ler(n)}>Marcar como lida</button>}</div>)}</div>}
             <button className="top-user" onClick={() => setMenuPerfil((v) => !v)}><span className="avatar small">{usuario.nome.slice(0,1)}</span></button>
           </div>
         </header>
