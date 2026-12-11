@@ -1,44 +1,242 @@
-# SystemCImob — 1.0 RC1 (candidata à entrega)
-Sistema de gestão imobiliária React/Vite, Express 5, Prisma e PostgreSQL.
+# SystemCImob
 
-## Atualização da versão 9.2
-Encerre os servidores. Faça backup do banco e do projeto. Copie backend e frontend sobre as pastas existentes, preservando `.env`, `uploads` e `node_modules`. Não há mudança de schema ou dependências nesta versão. No backend execute `npm test` e `npm run dev`. No frontend execute `npm run build` e `npm run dev`. Acesse http://localhost:5173. A rota `/api/v1/versao` identifica a versão 9.3.
+<p align="center">
+  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
+  <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3" />
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />
+  <img src="https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 19" />
+  <img src="https://img.shields.io/badge/React_Router-7-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white" alt="React Router 7" />
+  <img src="https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/Lucide_React-Icons-F56565?style=for-the-badge&logo=lucide&logoColor=white" alt="Lucide React" />
+</p>
 
-## Instalação inicial
-Use Node.js 24 LTS e PostgreSQL 17. Crie um banco vazio. No backend copie `.env.example` para `.env`, configure DATABASE_URL, FRONTEND_URL, ADMIN_EMAIL, ADMIN_PASSWORD (mínimo 12 caracteres) e JWT_SECRET (gere com `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`). Execute `npm ci`, `npm run db:generate`, `npm run db:migrate`, `npm run db:seed`, `npm run dev`. No frontend execute `npm ci`, `npm run build`, `npm run dev`. Não compartilhe credenciais. Use dados fictícios nos testes.
+## 1. VISÃO GERAL
 
-## Perfis
-Administrador: administração de usuários e gestão comercial. Gerente: gestão comercial, painel, auditoria e histórico, sem administração de usuários. Corretor: gestão comercial conforme permissões; clientes e atendimentos próprios. Cadastre primeiro o usuário corretor e depois vincule seu registro profissional ativo com CRECI; antes disso o login é bloqueado.
+O SystemCImob é uma aplicação web proposta para centralizar e facilitar o gerenciamento das atividades de uma imobiliária. A solução foi planejada para apoiar o trabalho de administradores, gerentes e corretores, permitindo organizar cadastros, acompanhar atendimentos, agendar visitas e monitorar propostas e negociações.
 
-## SMTP
-Preserve a configuração já validada. Gmail: SMTP_HOST=smtp.gmail.com, SMTP_PORT=587, SMTP_SECURE=false, SMTP_USER e SMTP_FROM com o endereço autorizado, SMTP_PASSWORD com a senha de aplicativo. Nunca inclua a senha no ZIP. O link é de uso único, expira em 30 minutos e invalida sessões anteriores após redefinição. Verifique spam. Em produção use URL pública HTTPS, não localhost.
+## 2. IDENTIFICAÇÃO DO PROJETO
 
-## API
-Inventário OpenAPI em `backend/openapi.json`. Os endpoints comerciais ainda possuem esquemas genéricos; consulte os validadores Zod e rotas para contratos completos. Cookie HttpOnly, origem autorizada nas escritas e permissões no servidor. Em produção use HTTPS, backups, proteção de credenciais e armazenamento persistente de uploads.
+| Informação | Descrição |
+|---|---|
+| Nome do projeto | SystemCImob |
+| Autor | Alex Rafael Lopes Avelino |
+| Tipo de sistema | Customer Relationship Management (CRM) / Enterprise Resource Planning (ERP) |
+| Área | Gestão comercial e operacional |
+| Público-alvo | Imobiliárias, administradores de imóveis, corretores e gestores |
+| Instituição | AESA-CESA |
+| Curso | Análise e Desenvolvimento de Sistemas |
+| Disciplina | Projeto de Desenvolvimento de Sistemas Web |
+| Orientador | Prof. Dennys Cavalcanti Carvalho |
 
-## Testes
-Execute `npm test` no backend, preferencialmente com banco de testes separado e seed aplicado. Na versão 9.2 o usuário confirmou 14 testes aprovados. Para Playwright, com ambos servidores ativos, no frontend execute `npm install -D @playwright/test` e `npx playwright install chromium`. Configure localmente E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD, E2E_GERENTE_EMAIL, E2E_GERENTE_PASSWORD, E2E_CORRETOR_EMAIL, E2E_CORRETOR_PASSWORD com contas de teste. Execute `npx playwright test e2e/perfis.spec.js`. Não compartilhe as credenciais. Testes ignorados não equivalem a aprovação.
+## 3. PERFIS DE ACESSO
 
-## Limitações desta entrega
-Paginação visual compartilhada das tabelas (10/25/50), com histórico mantendo paginação própria no servidor. As outras telas ainda carregam todas as páginas da API para preservar relacionamentos e formulários; não é paginação integral no servidor. OpenAPI é inventário inicial, não contrato completo. Build, testes PostgreSQL e Playwright desta versão não executados neste ambiente por falta de dependências locais e banco de teste. A revisão de segurança e conformidade não constitui auditoria completa.
+O projeto prevê três perfis de acesso:
 
-## Etapa 9.4 — validação
-O histórico de atendimentos fica em Clientes > Editar cliente > Histórico de atendimentos (RF-13). A paginação local oferece 10, 25 e 50 registros. A rota de versão retorna 9.4. Não houve mudança de schema. Os testes Playwright exigem dependências, servidores ativos e três contas de teste; não foram executados no ambiente de preparação. A paginação integral no servidor e o detalhamento dos contratos OpenAPI continuam pendentes.
+| Perfil | Responsabilidade geral |
+|---|---|
+| Administrador | Gerenciamento dos usuários e administração geral do sistema. |
+| Gerente | Acompanhamento da operação imobiliária e das atividades dos corretores. |
+| Corretor | Atendimento aos clientes, acompanhamento de imóveis, visitas e negociações sob sua responsabilidade. |
 
-## Etapa 9.5 — atualização incremental
-A rota de versão retorna 9.5. A tela de proprietários consulta a página selecionada diretamente na API. O contexto global ainda carrega registros para vínculos, formulários e painel; portanto a otimização integral não está concluída. O OpenAPI agora descreve os principais corpos de entrada e parâmetros de paginação; esquemas completos de saída e códigos específicos ainda precisam de revisão. Os três testes Playwright passam a verificar também logout e redirecionamento de rota protegida. Preserve a instalação do Playwright e execute novamente os três testes. Nenhuma alteração de banco ou SMTP.
+## 4. ARQUITETURA E FLUXO DE DADOS
 
-### Operação e segurança
-Em produção, use proxy HTTPS, FRONTEND_URL pública e NODE_ENV=production. Restrinja acesso ao PostgreSQL e ao diretório de uploads. Configure backups diários do banco e uploads, retenção mínima de 30 dias e teste de restauração em ambiente separado. Não inclua .env, senhas ou dados pessoais no repositório. Não execute testes com dados de produção. Consulte REVISAO.md para lacunas de conformidade.
+```mermaid
+flowchart TB
+    subgraph Cliente["Cliente"]
+        UI["React 19 + Vite 8 + React Router"]
+        CTX["Context API - autenticação e dados"]
+        HTTP["Fetch API - serviços HTTP"]
+    end
 
-## Etapa 9.6
-Atualização sem migração ou novas dependências. Listagens de imóveis, clientes, corretores, visitas e negociações consultam páginas da API, além de proprietários. Busca e filtros dessas listagens são processados no servidor. O contexto global continua carregando registros para formulários, contagens e vínculos; não houve otimização integral. Propostas, usuários e auditoria ainda usam paginação visual. Execute os testes e build antes de usar.
+    subgraph Backend["Back-End"]
+        API["Node.js 24 + Express 5 - REST API /api/v1"]
+        AUTH["JWT + cookies HttpOnly + controle de permissões"]
+        RN["Rotas + regras de negócio + validação Zod"]
+        IMG["Sharp - processamento de imagens"]
+        EMAIL["Nodemailer - recuperação de senha"]
+    end
 
-### Atualização 9.7
-Preserve `.env`, uploads e banco. Sem nova migração. Execute `npm test` no backend e `npm run build` no frontend. Valide filtros e páginas de propostas, negociações, usuários e auditoria; repita os testes Playwright. Consulte REVISAO.md para limitações.
+    subgraph Dados["Dados"]
+        ORM["Prisma ORM"]
+        PG["PostgreSQL 17 - dados e auditoria"]
+        FS["Uploads - arquivos WebP"]
+    end
 
-## Versão atual 1.0 RC1
-Consulte OPERACAO.md para atualização, backup, restauração e validação. As seções anteriores são histórico de versões. As principais listagens consultam a API por página, mas o contexto global ainda carrega registros para formulários. Consulte REVISAO.md para pendências.
+    subgraph Externos["Serviços externos"]
+        CEP["ViaCEP - consulta de endereços"]
+        SMTP["Gmail SMTP - envio de e-mails"]
+    end
 
-## Entrega RC2
-Atualização incremental sobre RC1 validada pelo usuário. Preserve `.env`, `uploads`, banco e dependências instaladas. Não requer migration ou seed. Consulte REVISAO.md e OPERACAO.md para limites de validação e operação. Execute `npm test` no backend, `npm run build` no frontend e valide navegação entre módulos e edição de registros. Versão API: `1.0-rc.2`.
+    UI <--> CTX
+    CTX <--> HTTP
+    HTTP <-->|HTTP / JSON| API
+    API --> AUTH
+    AUTH <--> ORM
+    AUTH --> RN
+    RN <--> ORM
+    ORM <--> PG
+    RN <--> IMG
+    IMG <--> FS
+    RN <--> CEP
+    RN --> EMAIL
+    EMAIL --> SMTP
+```
+
+## 5. TECNOLOGIAS UTILIZADAS
+
+| Tecnologia/Ferramenta | Utilização |
+|---|---|
+| HTML5 | Estrutura do documento da aplicação. |
+| CSS3 | Estilização e organização visual da interface. |
+| JavaScript (ES Modules) | Lógica e interatividade da aplicação. |
+| React 19 | Construção da interface por componentes. |
+| React DOM | Renderização da aplicação no navegador. |
+| React Router DOM 7 | Gerenciamento das rotas e navegação entre páginas. |
+| Vite 8 | Ambiente de desenvolvimento e ferramenta de build. |
+| Lucide React | Biblioteca de ícones utilizada na interface. |
+| Oxlint | Verificação estática e lint do código. |
+| npm | Gerenciamento das dependências e execução dos scripts. |
+| Node.js 24 LTS | Ambiente de execução do Back-End. |
+| Express 5 | Construção da API REST e gerenciamento das rotas e middlewares. |
+| PostgreSQL 17 | Banco de dados relacional e persistência das informações. |
+| Prisma ORM 6 | Acesso ao banco de dados, modelagem e migrations. |
+| Zod | Validação dos dados recebidos pela API. |
+| JSON Web Token (JWT) e cookie-parser | Autenticação e gerenciamento de cookies de sessão. |
+| bcryptjs | Geração e verificação de hashes de senhas. |
+| Helmet, CORS e express-rate-limit | Cabeçalhos de segurança, controle de origem e limitação de requisições. |
+| dotenv | Carregamento das variáveis de ambiente. |
+| Nodemailer e Gmail SMTP | Envio de e-mails de recuperação de senha. |
+| ViaCEP | Consulta de endereços por CEP. |
+| Sharp | Processamento e conversão de imagens para WebP. |
+| Fetch API e React Context API | Comunicação com o Back-End e gerenciamento de autenticação e dados. |
+| Vitest e Supertest | Testes automatizados do Back-End e da API. |
+| Playwright | Testes de ponta a ponta no navegador. |
+| OpenAPI | Documentação dos endpoints da API REST. |
+| Git e GitHub | Versionamento e hospedagem do código-fonte. |
+| pgAdmin | Administração do banco PostgreSQL. |
+
+## 6. ESTRUTURA DO REPOSITÓRIO
+
+```text
+SystemCImob/
+├── backend/
+│   ├── prisma/
+│   │   ├── migrations/
+│   │   │   ├── 202612100001_init/
+│   │   │   │   └── migration.sql
+│   │   │   └── migration_lock.toml
+│   │   ├── schema.prisma
+│   │   └── seed.js
+│   ├── scripts/
+│   │   ├── backup.mjs
+│   │   └── desempenho.mjs
+│   ├── src/
+│   │   ├── config/
+│   │   │   └── env.js
+│   │   ├── database/
+│   │   │   └── prisma.js
+│   │   ├── integrations/
+│   │   │   └── email.js
+│   │   ├── middlewares/
+│   │   │   └── auth.js
+│   │   ├── routes/
+│   │   │   ├── auth.js
+│   │   │   ├── comercial.js
+│   │   │   ├── disponibilidade.js
+│   │   │   ├── gestao.js
+│   │   │   ├── imagens.js
+│   │   │   ├── relacionamento.js
+│   │   │   └── usuarios.js
+│   │   ├── services/
+│   │   │   ├── permissoes.js
+│   │   │   └── seguranca.js
+│   │   ├── validators/
+│   │   │   └── comercial.js
+│   │   ├── app.js
+│   │   └── server.js
+│   ├── tests/
+│   │   ├── auth.test.js
+│   │   ├── comercial.test.js
+│   │   ├── etapa7.test.js
+│   │   ├── gestao.test.js
+│   │   └── health.test.js
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── ETAPA2.md
+│   ├── ETAPA5.md
+│   ├── openapi.json
+│   ├── package-lock.json
+│   ├── package.json
+│   └── vitest.config.js
+├── frontend/
+│   ├── e2e/
+│   │   └── perfis.spec.js
+│   ├── public/
+│   │   ├── favicon.svg
+│   │   ├── icons.svg
+│   │   └── logo-systemcimob.png
+│   ├── src/
+│   │   ├── assets/
+│   │   │   ├── hero.png
+│   │   │   ├── react.svg
+│   │   │   └── vite.svg
+│   │   ├── components/
+│   │   │   ├── Disponibilidade.jsx
+│   │   │   ├── Interface.jsx
+│   │   │   └── Layout.jsx
+│   │   ├── context/
+│   │   │   ├── AuthContext.jsx
+│   │   │   └── DadosContext.jsx
+│   │   ├── hooks/
+│   │   │   ├── useAuth.js
+│   │   │   ├── useDados.js
+│   │   │   └── usePaginaApi.js
+│   │   ├── pages/
+│   │   │   ├── ClienteForm.jsx
+│   │   │   ├── Clientes.jsx
+│   │   │   ├── Corretores.jsx
+│   │   │   ├── CorretorForm.jsx
+│   │   │   ├── Imoveis.jsx
+│   │   │   ├── ImovelForm.jsx
+│   │   │   ├── Login.jsx
+│   │   │   ├── Modulos.jsx
+│   │   │   ├── NegociacaoForm.jsx
+│   │   │   ├── Negociacoes.jsx
+│   │   │   ├── Painel.jsx
+│   │   │   ├── PropostaForm.jsx
+│   │   │   ├── ProprietarioForm.jsx
+│   │   │   ├── Proprietarios.jsx
+│   │   │   ├── RecuperarSenha.jsx
+│   │   │   ├── RedefinirSenha.jsx
+│   │   │   ├── VisitaForm.jsx
+│   │   │   └── Visitas.jsx
+│   │   ├── routes/
+│   │   │   └── Rotas.jsx
+│   │   ├── services/
+│   │   │   └── api.js
+│   │   ├── styles/
+│   │   │   └── global.css
+│   │   ├── utils/
+│   │   │   └── formatar.js
+│   │   ├── App.css
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── .gitignore
+│   ├── .oxlintrc.json
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   └── vite.config.js
+├── .gitignore
+├── ETAPA7.md
+├── ETAPA8-2.md
+├── ETAPA8.md
+├── OPERACAO.md
+├── README.md
+└── REVISAO.md
+```
+
+## 7. COMO EXECUTAR O PROJETO
+
+## 8. GUIA DE DOCUMENTOS
