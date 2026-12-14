@@ -1,0 +1,17 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam defaultFontName Arial
+title Visita
+[*] --> Agendada
+Agendada --> Agendada : remarcação / validações
+Agendada --> Realizada
+Agendada --> Cancelada : observações
+state "Não realizada" as NaoRealizada
+Agendada --> NaoRealizada : observações
+@enduml
+
+
+

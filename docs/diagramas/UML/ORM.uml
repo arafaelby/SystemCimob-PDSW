@@ -1,0 +1,54 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam linetype ortho
+skinparam defaultFontName Arial
+title Mapeamento ORM — Prisma Client / PostgreSQL
+component "Rotas Express" as R
+component "Prisma Client" as P
+artifact "schema.prisma" as S
+artifact "Migrações SQL" as M
+database "PostgreSQL 17" as DB
+R --> P : consultas e transações
+S --> P : prisma generate
+S --> M : definição do modelo
+M --> DB : migrate deploy
+P --> DB : SQL
+note as N0
+Modelo usuario → tabela usuario
+end note
+N0 .. S
+note as N1
+Modelo imovel → tabela imovel
+end note
+N1 .. S
+note as N2
+Modelo cliente → tabela cliente
+end note
+N2 .. S
+note as N3
+Modelo visita → tabela visita
+end note
+N3 .. S
+note as N4
+Modelo negociacao → tabela negociacao
+end note
+N4 .. S
+note as N5
+Modelo proposta → tabela proposta
+end note
+N5 .. S
+note as N6
+Modelo sessao → tabela sessao
+end note
+N6 .. S
+note as N7
+Modelo imagem_imovel → tabela imagem_imovel
+end note
+N7 .. S
+@enduml
+
+
+

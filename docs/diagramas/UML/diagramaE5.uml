@@ -1,0 +1,21 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam defaultFontName Arial
+title Proposta
+[*] --> Pendente
+state "Em negociação" as EmNegociacao
+Pendente --> EmNegociacao
+EmNegociacao --> Pendente
+Pendente --> Aceita
+Pendente --> Recusada
+EmNegociacao --> Aceita
+EmNegociacao --> Recusada
+note right of Aceita : Encerra negociação; não altera imóvel
+note right of Recusada : Encerra negociação
+@enduml
+
+
+

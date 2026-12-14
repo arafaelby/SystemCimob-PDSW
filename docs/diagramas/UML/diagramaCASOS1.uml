@@ -1,0 +1,44 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam defaultFontName Arial
+left to right direction
+actor Administrador as A
+actor Gerente as G
+actor Corretor as C
+rectangle "SystemCImob" {
+usecase "Realizar login" as U1
+usecase "Recuperar senha" as U2
+usecase "Encerrar sessão" as U3
+usecase "Consultar ajuda" as U4
+usecase "Consultar notificações próprias" as U5
+usecase "Gerenciar usuários e definir perfil" as U6
+usecase "Consultar dashboard" as U7
+usecase "Consultar auditoria" as U8
+}
+A --> U1
+G --> U1
+C --> U1
+A --> U2
+G --> U2
+C --> U2
+A --> U3
+G --> U3
+C --> U3
+A --> U4
+G --> U4
+C --> U4
+A --> U5
+G --> U5
+C --> U5
+A --> U6
+A --> U7
+G --> U7
+A --> U8
+G --> U8
+@enduml
+
+
+

@@ -1,0 +1,166 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam linetype ortho
+skinparam defaultFontName Arial
+title Modelo de domínio 2 — modelos Prisma
+hide methods
+class "imovel" as imovel {
+  id_imovel : Int <<PK>>
+  id_endereco : Int <<FK>>
+  id_tipo_imovel : Int <<FK>>
+  id_situacao : Int <<FK>>
+  titulo : String
+  descricao : String?
+  finalidade : String
+  valor : Decimal
+  area_m2 : Decimal?
+  quartos : Int
+  banheiros : Int
+  vagas : Int
+  ativo : Boolean
+  criado_em : DateTime
+  atualizado_em : DateTime
+}
+class "endereco_imovel" as endereco_imovel {
+  id_endereco : Int <<PK>>
+  cep : String
+  logradouro : String
+  numero : String
+  complemento : String?
+  bairro : String
+  cidade : String
+  uf : String
+}
+class "tipo_imovel" as tipo_imovel {
+  id_tipo_imovel : Int <<PK>>
+  nome : String
+}
+class "situacao_imovel" as situacao_imovel {
+  id_situacao : Int <<PK>>
+  nome : String
+}
+class "caracteristica" as caracteristica {
+  id_caracteristica : Int <<PK>>
+  nome : String
+}
+class "proprietario" as proprietario {
+  id_proprietario : Int <<PK>>
+  nome : String
+  cpf_cnpj : String
+  email : String?
+  telefone : String
+  ativo : Boolean
+  criado_em : DateTime
+  atualizado_em : DateTime
+}
+class "proprietario_imovel" as proprietario_imovel {
+  id_imovel : Int <<PK>> <<FK>>
+  id_proprietario : Int <<PK>> <<FK>>
+  percentual_participacao : Decimal?
+  data_vinculo : DateTime
+}
+class "corretor" as corretor {
+  id_corretor : Int <<PK>>
+  id_usuario : Int <<FK>>
+  creci : String
+  telefone : String
+  ativo : Boolean
+}
+class "imovel_corretor" as imovel_corretor {
+  id_imovel : Int <<PK>> <<FK>>
+  id_corretor : Int <<PK>> <<FK>>
+  principal : Boolean
+  ativo : Boolean
+  data_inicio : DateTime
+  data_fim : DateTime?
+}
+class "cliente" as cliente {
+  id_cliente : Int <<PK>>
+  id_origem : Int <<FK>>
+  id_corretor : Int? <<FK>>
+  nome : String
+  cpf : String?
+  email : String?
+  telefone : String
+  consentimento_lgpd : Boolean
+  ativo : Boolean
+  criado_em : DateTime
+  atualizado_em : DateTime
+}
+class "origem_contato" as origem_contato {
+  id_origem : Int <<PK>>
+  nome : String
+}
+class "preferencia_cliente" as preferencia_cliente {
+  id_preferencia : Int <<PK>>
+  id_cliente : Int <<FK>>
+  id_tipo_imovel : Int? <<FK>>
+  finalidade : String?
+  valor_min : Decimal?
+  valor_max : Decimal?
+  quartos_min : Int?
+  bairro_cidade : String?
+}
+class "cliente_imovel" as cliente_imovel {
+  id_cliente : Int <<PK>> <<FK>>
+  id_imovel : Int <<PK>> <<FK>>
+  data_interesse : DateTime
+}
+class "imovel_caracteristica" as imovel_caracteristica {
+  id_imovel : Int <<PK>> <<FK>>
+  id_caracteristica : Int <<PK>> <<FK>>
+}
+class "imagem_imovel" as imagem_imovel {
+  id_imagem : Int <<PK>>
+  id_imovel : Int <<FK>>
+  chave : String
+  mime : String
+  criado_em : DateTime
+}
+class "historico_corretor_imovel" as historico_corretor_imovel {
+  id_historico_corretor : Int <<PK>>
+  id_imovel : Int <<FK>>
+  id_corretor : Int <<FK>>
+  id_usuario : Int <<FK>>
+  tipo_vinculo : String
+  data_inicio : DateTime
+  data_fim : DateTime?
+  motivo_alteracao : String?
+  registrado_em : DateTime
+}
+class "historico_situacao_imovel" as historico_situacao_imovel {
+  id_historico_situacao : Int <<PK>>
+  id_imovel : Int <<FK>>
+  id_situacao_anterior : Int? <<FK>>
+  id_situacao_nova : Int <<FK>>
+  id_usuario : Int <<FK>>
+  data_hora : DateTime
+}
+endereco_imovel "1" -- "0..1" imovel : id_endereco
+tipo_imovel "1" -- "0..*" imovel : id_tipo_imovel
+situacao_imovel "1" -- "0..*" imovel : id_situacao
+imovel "1" -- "0..*" proprietario_imovel : id_imovel
+proprietario "1" -- "0..*" proprietario_imovel : id_proprietario
+imovel "1" -- "0..*" imovel_corretor : id_imovel
+corretor "1" -- "0..*" imovel_corretor : id_corretor
+origem_contato "1" -- "0..*" cliente : id_origem
+corretor "0..1" -- "0..*" cliente : id_corretor
+cliente "1" -- "0..*" preferencia_cliente : id_cliente
+tipo_imovel "0..1" -- "0..*" preferencia_cliente : id_tipo_imovel
+cliente "1" -- "0..*" cliente_imovel : id_cliente
+imovel "1" -- "0..*" cliente_imovel : id_imovel
+imovel "1" -- "0..*" imovel_caracteristica : id_imovel
+caracteristica "1" -- "0..*" imovel_caracteristica : id_caracteristica
+imovel "1" -- "0..*" imagem_imovel : id_imovel
+imovel "1" -- "0..*" historico_corretor_imovel : id_imovel
+corretor "1" -- "0..*" historico_corretor_imovel : id_corretor
+imovel "1" -- "0..*" historico_situacao_imovel : id_imovel
+situacao_imovel "0..1" -- "0..*" historico_situacao_imovel : id_situacao_anterior
+situacao_imovel "1" -- "0..*" historico_situacao_imovel : id_situacao_nova
+@enduml
+
+
+

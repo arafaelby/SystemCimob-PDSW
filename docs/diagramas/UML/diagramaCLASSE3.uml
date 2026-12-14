@@ -1,0 +1,160 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam linetype ortho
+skinparam defaultFontName Arial
+title Modelo de domínio 3 — modelos Prisma
+hide methods
+class "cliente" as cliente {
+  id_cliente : Int <<PK>>
+  id_origem : Int <<FK>>
+  id_corretor : Int? <<FK>>
+  nome : String
+  cpf : String?
+  email : String?
+  telefone : String
+  consentimento_lgpd : Boolean
+  ativo : Boolean
+  criado_em : DateTime
+  atualizado_em : DateTime
+}
+class "imovel" as imovel {
+  id_imovel : Int <<PK>>
+  id_endereco : Int <<FK>>
+  id_tipo_imovel : Int <<FK>>
+  id_situacao : Int <<FK>>
+  titulo : String
+  descricao : String?
+  finalidade : String
+  valor : Decimal
+  area_m2 : Decimal?
+  quartos : Int
+  banheiros : Int
+  vagas : Int
+  ativo : Boolean
+  criado_em : DateTime
+  atualizado_em : DateTime
+}
+class "corretor" as corretor {
+  id_corretor : Int <<PK>>
+  id_usuario : Int <<FK>>
+  creci : String
+  telefone : String
+  ativo : Boolean
+}
+class "visita" as visita {
+  id_visita : Int <<PK>>
+  id_cliente : Int <<FK>>
+  id_imovel : Int <<FK>>
+  id_corretor : Int <<FK>>
+  id_status_visita : Int <<FK>>
+  data_hora_inicio : DateTime
+  data_hora_fim : DateTime
+  observacoes : String?
+  criado_em : DateTime
+  atualizado_em : DateTime
+}
+class "status_visita" as status_visita {
+  id_status_visita : Int <<PK>>
+  nome : String
+}
+class "atendimento" as atendimento {
+  id_atendimento : Int <<PK>>
+  id_cliente : Int <<FK>>
+  id_corretor : Int <<FK>>
+  id_imovel : Int? <<FK>>
+  canal : String
+  descricao : String
+  data_hora : DateTime
+}
+class "negociacao" as negociacao {
+  id_negociacao : Int <<PK>>
+  id_imovel : Int <<FK>>
+  id_cliente : Int <<FK>>
+  id_corretor : Int <<FK>>
+  id_status_negociacao : Int <<FK>>
+  id_proposta_final : Int? <<FK>>
+  data_abertura : DateTime
+  data_encerramento : DateTime?
+  motivo_encerramento : String?
+  criado_em : DateTime
+  atualizado_em : DateTime
+}
+class "status_negociacao" as status_negociacao {
+  id_status_negociacao : Int <<PK>>
+  nome : String
+}
+class "proposta" as proposta {
+  id_proposta : Int <<PK>>
+  id_negociacao : Int <<FK>>
+  id_tipo_proposta : Int <<FK>>
+  id_status_proposta : Int <<FK>>
+  id_usuario : Int <<FK>>
+  valor : Decimal
+  observacao : String?
+  data_hora : DateTime
+}
+class "tipo_proposta" as tipo_proposta {
+  id_tipo_proposta : Int <<PK>>
+  nome : String
+}
+class "status_proposta" as status_proposta {
+  id_status_proposta : Int <<PK>>
+  nome : String
+}
+class "disponilidade_corretor" as disponilidade_corretor {
+  id_disponibilidade : Int <<PK>>
+  id_corretor : Int <<FK>>
+  dia_semana : Int
+  hora_inicio : DateTime
+  hora_fim : DateTime
+}
+class "historico_visita" as historico_visita {
+  id_historico_visita : Int <<PK>>
+  id_visita : Int <<FK>>
+  id_usuario : Int <<FK>>
+  id_status_anterior : Int? <<FK>>
+  id_status_novo : Int <<FK>>
+  tipo_evento : String
+  data_hora_anterior : DateTime?
+  data_hora_nova : DateTime?
+  motivo : String?
+  data_registro : DateTime
+}
+class "historico_negociacao" as historico_negociacao {
+  id_historico_negociacao : Int <<PK>>
+  id_negociacao : Int <<FK>>
+  id_proposta : Int? <<FK>>
+  id_usuario : Int <<FK>>
+  evento : String
+  descricao : String?
+  data_hora : DateTime
+}
+corretor "0..1" -- "0..*" cliente : id_corretor
+cliente "1" -- "0..*" visita : id_cliente
+imovel "1" -- "0..*" visita : id_imovel
+corretor "1" -- "0..*" visita : id_corretor
+status_visita "1" -- "0..*" visita : id_status_visita
+cliente "1" -- "0..*" atendimento : id_cliente
+corretor "1" -- "0..*" atendimento : id_corretor
+imovel "0..1" -- "0..*" atendimento : id_imovel
+imovel "1" -- "0..*" negociacao : id_imovel
+cliente "1" -- "0..*" negociacao : id_cliente
+corretor "1" -- "0..*" negociacao : id_corretor
+status_negociacao "1" -- "0..*" negociacao : id_status_negociacao
+proposta "0..1" -- "0..*" negociacao : id_proposta_final
+negociacao "1" -- "0..*" proposta : id_negociacao
+tipo_proposta "1" -- "0..*" proposta : id_tipo_proposta
+status_proposta "1" -- "0..*" proposta : id_status_proposta
+corretor "1" -- "0..*" disponilidade_corretor : id_corretor
+visita "1" -- "0..*" historico_visita : id_visita
+status_visita "0..1" -- "0..*" historico_visita : id_status_anterior
+status_visita "1" -- "0..*" historico_visita : id_status_novo
+negociacao "1" -- "0..*" historico_negociacao : id_negociacao
+proposta "0..1" -- "0..*" historico_negociacao : id_proposta
+@enduml
+
+
+

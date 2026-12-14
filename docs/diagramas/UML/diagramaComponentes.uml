@@ -1,0 +1,46 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam linetype ortho
+skinparam defaultFontName Arial
+actor Usuário as U
+package "Frontend React / Vite" {
+ component "Pages / Components" as UI
+ component "Context / Services" as S
+}
+package "Backend Express 5" {
+ component "API /api/v1" as API
+ component "Middleware: origem, autenticação, permissões" as M
+ component "auth.js / usuarios.js" as A
+ component "comercial.js / relacionamento.js / gestao.js" as R
+ component "imagens.js" as I
+ component "Zod / serviços de segurança" as V
+ component "Prisma Client" as P
+}
+database PostgreSQL as DB
+cloud ViaCEP as CEP
+cloud "E-mail (SMTP local / Brevo na publicação)" as E
+cloud "Cloudinary (publicação)" as CL
+U --> UI
+UI --> S
+S --> API : HTTPS / JSON
+API --> M
+M --> A
+M --> R
+M --> I
+A --> V
+R --> V
+A --> P
+R --> P
+I --> P
+P --> DB
+R --> CEP
+A --> E
+I --> CL
+
+@enduml
+
+
+

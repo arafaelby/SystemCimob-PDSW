@@ -1,0 +1,36 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam defaultFontName Arial
+title Cadastrar cliente
+actor Usuário as U
+participant "Interface React" as F
+participant "API Express" as A
+participant "Prisma Client" as P
+database PostgreSQL as D
+U -> F : Preencher formulário e confirmar
+F -> A : POST /api/v1/clientes
+A -> A : Validar origem, sessão e permissões
+A -> P : Consultar vínculos e regras
+P -> D : SELECT
+D --> P : Dados
+P --> A : Resultado
+A -> A : Validar CPF, contatos, consentimento e escopo do corretor
+alt Dados válidos
+ A -> P : Transação: Criar cliente, preferências e interesses e auditoria
+ P -> D : INSERT / UPDATE
+ D --> P : Registro
+ P --> A : Resultado
+ A --> F : 201 Created / JSON
+ F --> U : Exibir confirmação
+else Dados inválidos ou conflito
+ A --> F : 400 / 403 / 409 conforme erro
+ F --> U : Exibir mensagem
+end
+
+@enduml
+
+
+

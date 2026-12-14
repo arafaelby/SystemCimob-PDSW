@@ -1,0 +1,42 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam defaultFontName Arial
+title Autenticação e sessão
+actor Usuário as U
+participant "Interface React" as F
+participant "API Express / auth.js" as A
+participant "bcryptjs / JWT" as S
+participant "Prisma Client" as P
+database PostgreSQL as D
+U -> F : Informar e-mail e senha
+F -> A : POST /api/v1/auth/login
+A -> A : Validar origem, limite de requisições e dados
+A -> P : Buscar usuário
+P -> D : SELECT
+D --> P : Usuário ou ausência
+P --> A : Resultado
+A -> S : Comparar senha com hash
+S --> A : Resultado
+alt Credenciais válidas e conta ativa, não bloqueada
+ A -> P : Registrar tentativa, zerar falhas, criar sessão e auditoria
+ P -> D : Transação
+ A -> S : Assinar JWT (8h)
+ A --> F : 200 + cookie HttpOnly / SameSite Strict
+ F -> A : GET /api/v1/auth/me
+ A -> P : Validar sessão e consultar permissões
+ P -> D : SELECT
+ A --> F : Usuário e permissões
+ F --> U : Abrir área autorizada
+else Credenciais inválidas ou conta indisponível
+ A -> P : Registrar falha e bloquear se aplicável
+ A --> F : 401
+ F --> U : Exibir mensagem
+end
+
+@enduml
+
+
+

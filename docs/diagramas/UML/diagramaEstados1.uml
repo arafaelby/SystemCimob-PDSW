@@ -1,0 +1,16 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam defaultFontName Arial
+title Conta de usuário
+[*] --> Ativo
+Ativo --> Bloqueado : 5 falhas / 15 minutos
+Bloqueado --> Ativo : expiração do bloqueio
+Ativo --> Inativo : desativação
+Bloqueado --> Inativo : desativação
+@enduml
+
+
+

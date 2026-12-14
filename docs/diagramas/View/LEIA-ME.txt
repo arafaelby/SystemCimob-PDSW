@@ -1,0 +1,1 @@
+Renderização PlantUML não disponível neste ambiente. Execute gerar-imagens.ps1 com Java e plantuml.jar para produzir os 20 PNGs nesta pasta.

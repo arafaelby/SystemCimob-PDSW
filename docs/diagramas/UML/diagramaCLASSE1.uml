@@ -1,0 +1,84 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam linetype ortho
+skinparam defaultFontName Arial
+title Modelo de domínio 1 — modelos Prisma
+hide methods
+class "usuario" as usuario {
+  id_usuario : Int <<PK>>
+  id_perfil : Int <<FK>>
+  nome : String
+  email : String
+  senha_hash : String
+  ativo : Boolean
+  tentativas_falhas : Int
+  bloqueado_ate : DateTime?
+  senha_alterada_em : DateTime?
+  criado_em : DateTime
+  atualizado_em : DateTime
+}
+class "perfil" as perfil {
+  id_perfil : Int <<PK>>
+  nome : String
+  descricao : String?
+}
+class "permissao" as permissao {
+  id_permissao : Int <<PK>>
+  codigo : String
+  descricao : String
+}
+class "corretor" as corretor {
+  id_corretor : Int <<PK>>
+  id_usuario : Int <<FK>>
+  creci : String
+  telefone : String
+  ativo : Boolean
+}
+class "token_recuperacao_senha" as token_recuperacao_senha {
+  id_token : Int <<PK>>
+  id_usuario : Int <<FK>>
+  token_hash : String
+  criado_em : DateTime
+  expira_em : DateTime
+  usado_em : DateTime?
+}
+class "tentativa_login" as tentativa_login {
+  id_tentativa : Int <<PK>>
+  id_usuario : Int? <<FK>>
+  email_informado : String
+  sucesso : Boolean
+  ip_origem : String
+  data_hora : DateTime
+}
+class "perfil_permissao" as perfil_permissao {
+  id_perfil : Int <<PK>> <<FK>>
+  id_permissao : Int <<PK>> <<FK>>
+}
+class "sessao" as sessao {
+  id_sessao : String <<PK>>
+  id_usuario : Int <<FK>>
+  expira_em : DateTime
+  revogado_em : DateTime?
+}
+class "notificacao" as notificacao {
+  id_notificacao : Int <<PK>>
+  id_usuario : Int <<FK>>
+  mensagem : String
+  lida_em : DateTime?
+  criado_em : DateTime
+}
+perfil "1" -- "0..*" usuario : id_perfil
+usuario "1" -- "0..1" corretor : id_usuario
+usuario "1" -- "0..*" token_recuperacao_senha : id_usuario
+usuario "0..1" -- "0..*" tentativa_login : id_usuario
+perfil "1" -- "0..*" perfil_permissao : id_perfil
+permissao "1" -- "0..*" perfil_permissao : id_permissao
+usuario "1" -- "0..*" sessao : id_usuario
+usuario "1" -- "0..*" notificacao : id_usuario
+@enduml
+
+
+

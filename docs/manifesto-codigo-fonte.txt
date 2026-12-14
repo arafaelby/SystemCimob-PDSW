@@ -1,0 +1,260 @@
+.gitignore
+ETAPA7.md
+ETAPA8-2.md
+ETAPA8.md
+OPERACAO.md
+README.md
+REVISAO.md
+backend/.env.example
+backend/.gitignore
+backend/ETAPA2.md
+backend/ETAPA5.md
+backend/openapi.json
+backend/package-lock.json
+backend/package.json
+backend/prisma/migrations/202612100001_init/migration.sql
+backend/prisma/migrations/migration_lock.toml
+backend/prisma/schema.prisma
+backend/prisma/seed.js
+backend/scripts/backup.mjs
+backend/scripts/desempenho.mjs
+backend/src/app.js
+backend/src/config/env.js
+backend/src/database/prisma.js
+backend/src/integrations/email.js
+backend/src/middlewares/auth.js
+backend/src/routes/auth.js
+backend/src/routes/comercial.js
+backend/src/routes/disponibilidade.js
+backend/src/routes/gestao.js
+backend/src/routes/imagens.js
+backend/src/routes/relacionamento.js
+backend/src/routes/usuarios.js
+backend/src/server.js
+backend/src/services/permissoes.js
+backend/src/services/seguranca.js
+backend/src/validators/comercial.js
+backend/tests/auth.test.js
+backend/tests/comercial.test.js
+backend/tests/etapa7.test.js
+backend/tests/gestao.test.js
+backend/tests/health.test.js
+backend/vitest.config.js
+docs/Apendice.md
+docs/DocTecnico.md
+docs/ManualUsuario.md
+docs/diagramas/UML/1diagramaER.uml
+docs/diagramas/UML/ORM.uml
+docs/diagramas/UML/diagramaArquitetura.uml
+docs/diagramas/UML/diagramaCASOS1.uml
+docs/diagramas/UML/diagramaCASOS2.uml
+docs/diagramas/UML/diagramaCASOS3.uml
+docs/diagramas/UML/diagramaCLASSE1.uml
+docs/diagramas/UML/diagramaCLASSE2.uml
+docs/diagramas/UML/diagramaCLASSE3.uml
+docs/diagramas/UML/diagramaComponentes.uml
+docs/diagramas/UML/diagramaE2.uml
+docs/diagramas/UML/diagramaE3.uml
+docs/diagramas/UML/diagramaE4.uml
+docs/diagramas/UML/diagramaE5.uml
+docs/diagramas/UML/diagramaEstados1.uml
+docs/diagramas/UML/diagramaSequencia2.uml
+docs/diagramas/UML/diagramaSequencia3.uml
+docs/diagramas/UML/diagramaSequencia4.uml
+docs/diagramas/UML/diagramaSequencia5.uml
+docs/diagramas/UML/diagramaSequenciaLogin.uml
+docs/diagramas/View/1diagramaER.png
+docs/diagramas/View/LEIA-ME.txt
+docs/diagramas/View/ORM.png
+docs/diagramas/View/diagramaArquitetura.png
+docs/diagramas/View/diagramaCASOS1.png
+docs/diagramas/View/diagramaCASOS2.png
+docs/diagramas/View/diagramaCASOS3.png
+docs/diagramas/View/diagramaCLASSE1.png
+docs/diagramas/View/diagramaCLASSE2.png
+docs/diagramas/View/diagramaCLASSE3.png
+docs/diagramas/View/diagramaComponentes.png
+docs/diagramas/View/diagramaE2.png
+docs/diagramas/View/diagramaE3.png
+docs/diagramas/View/diagramaE4.png
+docs/diagramas/View/diagramaE5.png
+docs/diagramas/View/diagramaEstados1.png
+docs/diagramas/View/diagramaSequencia2.png
+docs/diagramas/View/diagramaSequencia3.png
+docs/diagramas/View/diagramaSequencia4.png
+docs/diagramas/View/diagramaSequencia5.png
+docs/diagramas/View/diagramaSequencia5_1080x1350.png
+docs/diagramas/View/diagramaSequenciaLogin.png
+docs/diagramas/View/diagramaSequenciaLogin_1080x1350.png
+docs/fluxo/Fluxo_Navegacao.png
+docs/logs/testes-backend.txt
+docs/logs/testes-backup-restauracao.txt
+docs/logs/testes-desempenho.txt
+docs/logs/testes-playwright.txt
+docs/manifesto-codigo-fonte.txt
+docs/mockups/mockups - Admin/Cadastrar Imovel.png
+docs/mockups/mockups - Admin/Editar usuario.png
+docs/mockups/mockups - Admin/Login.png
+docs/mockups/mockups - Admin/ajuda.png
+docs/mockups/mockups - Admin/auditoria.png
+docs/mockups/mockups - Admin/cadastrar Proprietaario.png
+docs/mockups/mockups - Admin/cadastro cliente.png
+docs/mockups/mockups - Admin/clientes.png
+docs/mockups/mockups - Admin/corretores.png
+docs/mockups/mockups - Admin/editar Imovel.png
+docs/mockups/mockups - Admin/editar Proprietario.png
+docs/mockups/mockups - Admin/editar cliente.png
+docs/mockups/mockups - Admin/editar visita.png
+docs/mockups/mockups - Admin/historico.png
+docs/mockups/mockups - Admin/imoveis.png
+docs/mockups/mockups - Admin/negociacoes.png
+docs/mockups/mockups - Admin/nova negociacao.png
+docs/mockups/mockups - Admin/nova proposta.png
+docs/mockups/mockups - Admin/nova visita.png
+docs/mockups/mockups - Admin/novo User.png
+docs/mockups/mockups - Admin/novo corretor.png
+docs/mockups/mockups - Admin/painel.png
+docs/mockups/mockups - Admin/propostas.png
+docs/mockups/mockups - Admin/proprietario.png
+docs/mockups/mockups - Admin/recuperação.png
+docs/mockups/mockups - Admin/redefinir.png
+docs/mockups/mockups - Admin/usuario.png
+docs/mockups/mockups - Admin/visitas.png
+docs/mockups/mockups - Gerente/ajuda.png
+docs/mockups/mockups - Gerente/auditoria.png
+docs/mockups/mockups - Gerente/clientes.png
+docs/mockups/mockups - Gerente/cooretores.png
+docs/mockups/mockups - Gerente/dashboard .png
+docs/mockups/mockups - Gerente/editar cliente.png
+docs/mockups/mockups - Gerente/editar corretor.png
+docs/mockups/mockups - Gerente/editar imovel.png
+docs/mockups/mockups - Gerente/editar proprietario.png
+docs/mockups/mockups - Gerente/historico.png
+docs/mockups/mockups - Gerente/imoveis.png
+docs/mockups/mockups - Gerente/negociacao.png
+docs/mockups/mockups - Gerente/noco corretor.png
+docs/mockups/mockups - Gerente/nova negociacao.png
+docs/mockups/mockups - Gerente/nova visita.png
+docs/mockups/mockups - Gerente/novo cliente.png
+docs/mockups/mockups - Gerente/novo imovel.png
+docs/mockups/mockups - Gerente/novo proprietario.png
+docs/mockups/mockups - Gerente/proposta.png
+docs/mockups/mockups - Gerente/proprietario.png
+docs/mockups/mockups - Gerente/visitas.png
+docs/mockups/mockups - corretor/ajuda.png
+docs/mockups/mockups - corretor/cadastar cliente.png
+docs/mockups/mockups - corretor/cadastro proprietario.png
+docs/mockups/mockups - corretor/clientes.png
+docs/mockups/mockups - corretor/editar cliente.png
+docs/mockups/mockups - corretor/editar imovel.png
+docs/mockups/mockups - corretor/editar proprietario.png
+docs/mockups/mockups - corretor/editar visita.png
+docs/mockups/mockups - corretor/imovel.png
+docs/mockups/mockups - corretor/inicial.png
+docs/mockups/mockups - corretor/negociacao.png
+docs/mockups/mockups - corretor/nova negociacao.png
+docs/mockups/mockups - corretor/nova visita.png
+docs/mockups/mockups - corretor/novo imovel.png
+docs/mockups/mockups - corretor/proposta.png
+docs/mockups/mockups - corretor/proprietarios.png
+docs/mockups/mockups - corretor/visitas.png
+docs/scripts/compactar-codigo-fonte.ps1
+docs/wireframes/AdmAuditoriaL.png
+docs/wireframes/AdmCorretoresCadastrar .png
+docs/wireframes/AdmDashboard.png
+docs/wireframes/AdmHistorico.png
+docs/wireframes/AdmProprietario.png
+docs/wireframes/AdmUsuarios.png
+docs/wireframes/AdmUsuariosCadastrar.png
+docs/wireframes/AdmUsuariosEditar.png
+docs/wireframes/Ajuda Adm.png
+docs/wireframes/Ajuda Corretor.png
+docs/wireframes/Ajuda Gerente.png
+docs/wireframes/ClienteCadastrar Adm.png
+docs/wireframes/ClienteCadastrar Corretor.png
+docs/wireframes/ClienteCadastrar Gerente.png
+docs/wireframes/Clientes Adm .png
+docs/wireframes/Clientes Corretor.png
+docs/wireframes/Clientes Gerente.png
+docs/wireframes/CorretorInicial.png
+docs/wireframes/CorretorProprietario .png
+docs/wireframes/Corretores Adm.png
+docs/wireframes/Corretores Gerente.png
+docs/wireframes/GerenteAuditoriaL .png
+docs/wireframes/GerenteCorretoresCadastrar  .png
+docs/wireframes/GerenteDashboard .png
+docs/wireframes/GerenteHistorico .png
+docs/wireframes/GerenteProprietario .png
+docs/wireframes/ImovelCadastrar Adm.png
+docs/wireframes/ImovelCadastrar corretor.png
+docs/wireframes/ImovelCadastrar gerente.png
+docs/wireframes/Login.png
+docs/wireframes/NegociacaoCadastrar  adm.png
+docs/wireframes/NegociacaoCadastrar  corretor.png
+docs/wireframes/NegociacaoCadastrar Gerente.png
+docs/wireframes/Propostas Adm  .png
+docs/wireframes/Propostas Corretor.png
+docs/wireframes/Propostas Gerente.png
+docs/wireframes/PropostasNegocia Adm .png
+docs/wireframes/PropostasNegocia Corretor.png
+docs/wireframes/PropostasNegocia Gerente.png
+docs/wireframes/ProprietarioCadastrar Adm .png
+docs/wireframes/ProprietarioCadastrar Corretor.png
+docs/wireframes/ProprietarioCadastrar Gerente.png
+docs/wireframes/RecuperarSenha.png
+docs/wireframes/RedefinirSenha .png
+docs/wireframes/Visitas Adm .png
+docs/wireframes/Visitas Corretor.png
+docs/wireframes/Visitas Gerente.png
+docs/wireframes/imovel Adm .png
+docs/wireframes/imovel Corretor.png
+docs/wireframes/imovel Gerente.png
+docs/wireframes/wireframes.bmpr
+frontend/.gitignore
+frontend/.oxlintrc.json
+frontend/e2e/perfis.spec.js
+frontend/index.html
+frontend/package-lock.json
+frontend/package.json
+frontend/public/favicon.svg
+frontend/public/icons.svg
+frontend/public/logo-systemcimob.png
+frontend/src/App.css
+frontend/src/App.jsx
+frontend/src/assets/hero.png
+frontend/src/assets/react.svg
+frontend/src/assets/vite.svg
+frontend/src/components/Disponibilidade.jsx
+frontend/src/components/Interface.jsx
+frontend/src/components/Layout.jsx
+frontend/src/context/AuthContext.jsx
+frontend/src/context/DadosContext.jsx
+frontend/src/hooks/useAuth.js
+frontend/src/hooks/useDados.js
+frontend/src/hooks/usePaginaApi.js
+frontend/src/index.css
+frontend/src/main.jsx
+frontend/src/pages/ClienteForm.jsx
+frontend/src/pages/Clientes.jsx
+frontend/src/pages/CorretorForm.jsx
+frontend/src/pages/Corretores.jsx
+frontend/src/pages/Imoveis.jsx
+frontend/src/pages/ImovelForm.jsx
+frontend/src/pages/Login.jsx
+frontend/src/pages/Modulos.jsx
+frontend/src/pages/NegociacaoForm.jsx
+frontend/src/pages/Negociacoes.jsx
+frontend/src/pages/Painel.jsx
+frontend/src/pages/PropostaForm.jsx
+frontend/src/pages/ProprietarioForm.jsx
+frontend/src/pages/Proprietarios.jsx
+frontend/src/pages/RecuperarSenha.jsx
+frontend/src/pages/RedefinirSenha.jsx
+frontend/src/pages/VisitaForm.jsx
+frontend/src/pages/Visitas.jsx
+frontend/src/routes/Rotas.jsx
+frontend/src/services/api.js
+frontend/src/styles/global.css
+frontend/src/utils/formatar.js
+frontend/vercel.json
+frontend/vite.config.js

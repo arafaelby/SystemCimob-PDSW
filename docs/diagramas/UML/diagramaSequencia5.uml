@@ -1,0 +1,48 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam defaultFontName Arial
+title Abrir negociação e registrar proposta
+actor Usuário as U
+participant "Interface React" as F
+participant "API Express" as A
+participant "Prisma Client" as P
+database PostgreSQL as D
+U -> F : Preencher formulário e confirmar
+F -> A : POST /api/v1/negociacoes
+A -> A : Validar origem, sessão e permissões
+A -> P : Consultar vínculos e regras
+P -> D : SELECT
+D --> P : Dados
+P --> A : Resultado
+A -> A : Validar vínculos ativos e imóvel disponível ou reservado
+alt Dados válidos
+ A -> P : Transação: Criar negociação aberta e histórico e auditoria
+ P -> D : INSERT / UPDATE
+ D --> P : Registro
+ P --> A : Resultado
+ A --> F : 201 Created / JSON
+ F --> U : Exibir confirmação
+else Dados inválidos ou conflito
+ A --> F : 400 / 403 / 409 conforme erro
+ F --> U : Exibir mensagem
+end
+opt Negociação aberta
+ U -> F : Registrar proposta
+ F -> A : POST /api/v1/propostas
+ A -> P : Validar etapa e valor; criar proposta pendente
+ P -> D : Transação: proposta, status Em negociação, histórico e notificação
+ A --> F : 201 Created
+ U -> F : Atualizar status da proposta
+ F -> A : PATCH /api/v1/propostas/:id
+ A -> P : Validar proposta e negociação abertas
+ P -> D : Atualizar status; encerrar negociação se aceita ou recusada
+ A --> F : 200 OK
+end
+
+@enduml
+
+
+

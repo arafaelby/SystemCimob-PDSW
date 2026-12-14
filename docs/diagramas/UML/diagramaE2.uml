@@ -1,0 +1,37 @@
+﻿@startuml
+top to bottom direction
+skinparam ranksep 100
+skinparam nodesep 25
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam defaultFontName Arial
+title Situação do imóvel
+[*] --> Disponivel : cadastro disponível
+state "Disponível" as Disponivel
+state "Reservado" as Reservado
+state "Vendido" as Vendido
+state "Alugado" as Alugado
+state "Inativo (ativo=false)" as Inativo
+Disponivel --> Reservado : edição\n[finalidade compatível]
+Disponivel --> Vendido : edição\n[finalidade compatível]
+Disponivel --> Alugado : edição\n[finalidade compatível]
+Reservado --> Disponivel : edição\n[finalidade compatível]
+Reservado --> Vendido : edição\n[finalidade compatível]
+Reservado --> Alugado : edição\n[finalidade compatível]
+Vendido --> Disponivel : edição\n[finalidade compatível]
+Vendido --> Reservado : edição\n[finalidade compatível]
+Vendido --> Alugado : edição\n[finalidade compatível]
+Alugado --> Disponivel : edição\n[finalidade compatível]
+Alugado --> Reservado : edição\n[finalidade compatível]
+Alugado --> Vendido : edição\n[finalidade compatível]
+Disponivel --> Inativo : desativação\n[sem impedimentos]
+Reservado --> Inativo : desativação\n[sem impedimentos]
+Vendido --> Inativo : desativação\n[sem impedimentos]
+Alugado --> Inativo : desativação\n[sem impedimentos]
+@enduml
+
+
+
+

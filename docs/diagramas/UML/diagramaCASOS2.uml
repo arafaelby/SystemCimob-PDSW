@@ -1,0 +1,41 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam defaultFontName Arial
+left to right direction
+actor Administrador as A
+actor Gerente as G
+actor Corretor as C
+rectangle "SystemCImob" {
+usecase "Gerenciar imóveis e imagens" as U1
+usecase "Gerenciar proprietários" as U2
+usecase "Consultar imóveis e filtros" as U3
+usecase "Atribuir corretor ao imóvel" as U4
+usecase "Gerenciar corretores e disponibilidade" as U5
+usecase "Gerenciar clientes e atendimentos" as U6
+usecase "Gerenciar clientes próprios" as U7
+usecase "Registrar e consultar atendimentos próprios" as U8
+}
+A --> U1
+G --> U1
+C --> U1
+A --> U2
+G --> U2
+C --> U2
+A --> U3
+G --> U3
+C --> U3
+A --> U4
+G --> U4
+A --> U5
+G --> U5
+A --> U6
+G --> U6
+C --> U7
+C --> U8
+@enduml
+
+
+

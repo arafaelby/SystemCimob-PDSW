@@ -1,0 +1,366 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam linetype ortho
+skinparam defaultFontName Arial
+title DER — SystemCImob (38 tabelas de aplicação)
+entity "perfil" as perfil {
+  id_perfil : Int <<PK>>
+  nome : VarChar(50)
+  descricao : VarChar(255)?
+}
+entity "permissao" as permissao {
+  id_permissao : Int <<PK>>
+  codigo : VarChar(100)
+  descricao : VarChar(255)
+}
+entity "perfil_permissao" as perfil_permissao {
+  id_perfil : Int <<PK>> <<FK>>
+  id_permissao : Int <<PK>> <<FK>>
+}
+entity "usuario" as usuario {
+  id_usuario : Int <<PK>>
+  id_perfil : Int <<FK>>
+  nome : VarChar(150)
+  email : VarChar(255)
+  senha_hash : VarChar(255)
+  ativo : Boolean
+  tentativas_falhas : Int
+  bloqueado_ate : Timestamp(3)?
+  senha_alterada_em : Timestamp(3)?
+  criado_em : Timestamp(3)
+  atualizado_em : Timestamp(3)
+}
+entity "corretor" as corretor {
+  id_corretor : Int <<PK>>
+  id_usuario : Int <<FK>>
+  creci : VarChar(30)
+  telefone : VarChar(20)
+  ativo : Boolean
+}
+entity "token_recuperacao_senha" as token_recuperacao_senha {
+  id_token : Int <<PK>>
+  id_usuario : Int <<FK>>
+  token_hash : VarChar(255)
+  criado_em : Timestamp(3)
+  expira_em : Timestamp(3)
+  usado_em : Timestamp(3)?
+}
+entity "tentativa_login" as tentativa_login {
+  id_tentativa : Int <<PK>>
+  id_usuario : Int? <<FK>>
+  email_informado : VarChar(255)
+  sucesso : Boolean
+  ip_origem : VarChar(45)
+  data_hora : Timestamp(3)
+}
+entity "tipo_imovel" as tipo_imovel {
+  id_tipo_imovel : Int <<PK>>
+  nome : VarChar(80)
+}
+entity "situacao_imovel" as situacao_imovel {
+  id_situacao : Int <<PK>>
+  nome : VarChar(30)
+}
+entity "endereco_imovel" as endereco_imovel {
+  id_endereco : Int <<PK>>
+  cep : VarChar(9)
+  logradouro : VarChar(150)
+  numero : VarChar(20)
+  complemento : VarChar(100)?
+  bairro : VarChar(100)
+  cidade : VarChar(100)
+  uf : VarChar(2)
+}
+entity "imovel" as imovel {
+  id_imovel : Int <<PK>>
+  id_endereco : Int <<FK>>
+  id_tipo_imovel : Int <<FK>>
+  id_situacao : Int <<FK>>
+  titulo : VarChar(150)
+  descricao : String?
+  finalidade : VarChar(20)
+  valor : Decimal(14,2)
+  area_m2 : Decimal(10,2)?
+  quartos : Int
+  banheiros : Int
+  vagas : Int
+  ativo : Boolean
+  criado_em : Timestamp(3)
+  atualizado_em : Timestamp(3)
+}
+entity "caracteristica" as caracteristica {
+  id_caracteristica : Int <<PK>>
+  nome : VarChar(100)
+}
+entity "imovel_caracteristica" as imovel_caracteristica {
+  id_imovel : Int <<PK>> <<FK>>
+  id_caracteristica : Int <<PK>> <<FK>>
+}
+entity "proprietario" as proprietario {
+  id_proprietario : Int <<PK>>
+  nome : VarChar(150)
+  cpf_cnpj : VarChar(18)
+  email : VarChar(255)?
+  telefone : VarChar(20)
+  ativo : Boolean
+  criado_em : Timestamp(3)
+  atualizado_em : Timestamp(3)
+}
+entity "proprietario_imovel" as proprietario_imovel {
+  id_imovel : Int <<PK>> <<FK>>
+  id_proprietario : Int <<PK>> <<FK>>
+  percentual_participacao : Decimal(5,2)?
+  data_vinculo : Date
+}
+entity "imovel_corretor" as imovel_corretor {
+  id_imovel : Int <<PK>> <<FK>>
+  id_corretor : Int <<PK>> <<FK>>
+  principal : Boolean
+  ativo : Boolean
+  data_inicio : Date
+  data_fim : Date?
+}
+entity "historico_corretor_imovel" as historico_corretor_imovel {
+  id_historico_corretor : Int <<PK>>
+  id_imovel : Int <<FK>>
+  id_corretor : Int <<FK>>
+  id_usuario : Int <<FK>>
+  tipo_vinculo : VarChar(30)
+  data_inicio : Date
+  data_fim : Date?
+  motivo_alteracao : String?
+  registrado_em : Timestamp(3)
+}
+entity "historico_situacao_imovel" as historico_situacao_imovel {
+  id_historico_situacao : Int <<PK>>
+  id_imovel : Int <<FK>>
+  id_situacao_anterior : Int? <<FK>>
+  id_situacao_nova : Int <<FK>>
+  id_usuario : Int <<FK>>
+  data_hora : Timestamp(3)
+}
+entity "origem_contato" as origem_contato {
+  id_origem : Int <<PK>>
+  nome : VarChar(80)
+}
+entity "cliente" as cliente {
+  id_cliente : Int <<PK>>
+  id_origem : Int <<FK>>
+  id_corretor : Int? <<FK>>
+  nome : VarChar(150)
+  cpf : VarChar(14)?
+  email : VarChar(255)?
+  telefone : VarChar(20)
+  consentimento_lgpd : Boolean
+  ativo : Boolean
+  criado_em : Timestamp(3)
+  atualizado_em : Timestamp(3)
+}
+entity "preferencia_cliente" as preferencia_cliente {
+  id_preferencia : Int <<PK>>
+  id_cliente : Int <<FK>>
+  id_tipo_imovel : Int? <<FK>>
+  finalidade : VarChar(20)?
+  valor_min : Decimal(14,2)?
+  valor_max : Decimal(14,2)?
+  quartos_min : Int?
+  bairro_cidade : VarChar(150)?
+}
+entity "cliente_imovel" as cliente_imovel {
+  id_cliente : Int <<PK>> <<FK>>
+  id_imovel : Int <<PK>> <<FK>>
+  data_interesse : Date
+}
+entity "atendimento" as atendimento {
+  id_atendimento : Int <<PK>>
+  id_cliente : Int <<FK>>
+  id_corretor : Int <<FK>>
+  id_imovel : Int? <<FK>>
+  canal : VarChar(30)
+  descricao : String
+  data_hora : Timestamp(3)
+}
+entity "disponilidade_corretor" as disponilidade_corretor {
+  id_disponibilidade : Int <<PK>>
+  id_corretor : Int <<FK>>
+  dia_semana : SmallInt
+  hora_inicio : Time(6)
+  hora_fim : Time(6)
+}
+entity "status_visita" as status_visita {
+  id_status_visita : Int <<PK>>
+  nome : VarChar(30)
+}
+entity "visita" as visita {
+  id_visita : Int <<PK>>
+  id_cliente : Int <<FK>>
+  id_imovel : Int <<FK>>
+  id_corretor : Int <<FK>>
+  id_status_visita : Int <<FK>>
+  data_hora_inicio : Timestamp(3)
+  data_hora_fim : Timestamp(3)
+  observacoes : String?
+  criado_em : Timestamp(3)
+  atualizado_em : Timestamp(3)
+}
+entity "historico_visita" as historico_visita {
+  id_historico_visita : Int <<PK>>
+  id_visita : Int <<FK>>
+  id_usuario : Int <<FK>>
+  id_status_anterior : Int? <<FK>>
+  id_status_novo : Int <<FK>>
+  tipo_evento : VarChar(30)
+  data_hora_anterior : Timestamp(3)?
+  data_hora_nova : Timestamp(3)?
+  motivo : String?
+  data_registro : Timestamp(3)
+}
+entity "status_negociacao" as status_negociacao {
+  id_status_negociacao : Int <<PK>>
+  nome : VarChar(30)
+}
+entity "tipo_proposta" as tipo_proposta {
+  id_tipo_proposta : Int <<PK>>
+  nome : VarChar(30)
+}
+entity "status_proposta" as status_proposta {
+  id_status_proposta : Int <<PK>>
+  nome : VarChar(30)
+}
+entity "negociacao" as negociacao {
+  id_negociacao : Int <<PK>>
+  id_imovel : Int <<FK>>
+  id_cliente : Int <<FK>>
+  id_corretor : Int <<FK>>
+  id_status_negociacao : Int <<FK>>
+  id_proposta_final : Int? <<FK>>
+  data_abertura : Timestamp(3)
+  data_encerramento : Timestamp(3)?
+  motivo_encerramento : String?
+  criado_em : Timestamp(3)
+  atualizado_em : Timestamp(3)
+}
+entity "proposta" as proposta {
+  id_proposta : Int <<PK>>
+  id_negociacao : Int <<FK>>
+  id_tipo_proposta : Int <<FK>>
+  id_status_proposta : Int <<FK>>
+  id_usuario : Int <<FK>>
+  valor : Decimal(14,2)
+  observacao : String?
+  data_hora : Timestamp(3)
+}
+entity "historico_negociacao" as historico_negociacao {
+  id_historico_negociacao : Int <<PK>>
+  id_negociacao : Int <<FK>>
+  id_proposta : Int? <<FK>>
+  id_usuario : Int <<FK>>
+  evento : VarChar(50)
+  descricao : String?
+  data_hora : Timestamp(3)
+}
+entity "ajuda_topico" as ajuda_topico {
+  id_ajuda : Int <<PK>>
+  id_autor : Int <<FK>>
+  titulo : VarChar(150)
+  conteudo : String
+  funcionalidade : VarChar(100)?
+  ordem_exibicao : Int
+  ativo : Boolean
+  atualizado_em : Timestamp(3)
+}
+entity "log_auditoria" as log_auditoria {
+  id_log : BigInt <<PK>>
+  id_usuario : Int? <<FK>>
+  entidade : VarChar(100)
+  id_entidade : BigInt
+  acao : VarChar(30)
+  dados_anteriores : String?
+  dados_novos : String?
+  ip_origem : VarChar(45)?
+  data_hora : Timestamp(3)
+}
+entity "sessao" as sessao {
+  id_sessao : VarChar(64) <<PK>>
+  id_usuario : Int <<FK>>
+  expira_em : Timestamp(3)
+  revogado_em : Timestamp(3)?
+}
+entity "imagem_imovel" as imagem_imovel {
+  id_imagem : Int <<PK>>
+  id_imovel : Int <<FK>>
+  chave : VarChar(255)
+  mime : VarChar(50)
+  criado_em : Timestamp(3)
+}
+entity "notificacao" as notificacao {
+  id_notificacao : Int <<PK>>
+  id_usuario : Int <<FK>>
+  mensagem : String
+  lida_em : Timestamp(3)?
+  criado_em : Timestamp(3)
+}
+perfil "1" -- "0..*" perfil_permissao : id_perfil
+permissao "1" -- "0..*" perfil_permissao : id_permissao
+perfil "1" -- "0..*" usuario : id_perfil
+usuario "1" -- "0..1" corretor : id_usuario
+usuario "1" -- "0..*" token_recuperacao_senha : id_usuario
+usuario "0..1" -- "0..*" tentativa_login : id_usuario
+endereco_imovel "1" -- "0..1" imovel : id_endereco
+tipo_imovel "1" -- "0..*" imovel : id_tipo_imovel
+situacao_imovel "1" -- "0..*" imovel : id_situacao
+imovel "1" -- "0..*" imovel_caracteristica : id_imovel
+caracteristica "1" -- "0..*" imovel_caracteristica : id_caracteristica
+imovel "1" -- "0..*" proprietario_imovel : id_imovel
+proprietario "1" -- "0..*" proprietario_imovel : id_proprietario
+imovel "1" -- "0..*" imovel_corretor : id_imovel
+corretor "1" -- "0..*" imovel_corretor : id_corretor
+imovel "1" -- "0..*" historico_corretor_imovel : id_imovel
+corretor "1" -- "0..*" historico_corretor_imovel : id_corretor
+usuario "1" -- "0..*" historico_corretor_imovel : id_usuario
+imovel "1" -- "0..*" historico_situacao_imovel : id_imovel
+situacao_imovel "0..1" -- "0..*" historico_situacao_imovel : id_situacao_anterior
+situacao_imovel "1" -- "0..*" historico_situacao_imovel : id_situacao_nova
+usuario "1" -- "0..*" historico_situacao_imovel : id_usuario
+origem_contato "1" -- "0..*" cliente : id_origem
+corretor "0..1" -- "0..*" cliente : id_corretor
+cliente "1" -- "0..*" preferencia_cliente : id_cliente
+tipo_imovel "0..1" -- "0..*" preferencia_cliente : id_tipo_imovel
+cliente "1" -- "0..*" cliente_imovel : id_cliente
+imovel "1" -- "0..*" cliente_imovel : id_imovel
+cliente "1" -- "0..*" atendimento : id_cliente
+corretor "1" -- "0..*" atendimento : id_corretor
+imovel "0..1" -- "0..*" atendimento : id_imovel
+corretor "1" -- "0..*" disponilidade_corretor : id_corretor
+cliente "1" -- "0..*" visita : id_cliente
+imovel "1" -- "0..*" visita : id_imovel
+corretor "1" -- "0..*" visita : id_corretor
+status_visita "1" -- "0..*" visita : id_status_visita
+visita "1" -- "0..*" historico_visita : id_visita
+usuario "1" -- "0..*" historico_visita : id_usuario
+status_visita "0..1" -- "0..*" historico_visita : id_status_anterior
+status_visita "1" -- "0..*" historico_visita : id_status_novo
+imovel "1" -- "0..*" negociacao : id_imovel
+cliente "1" -- "0..*" negociacao : id_cliente
+corretor "1" -- "0..*" negociacao : id_corretor
+status_negociacao "1" -- "0..*" negociacao : id_status_negociacao
+proposta "0..1" -- "0..*" negociacao : id_proposta_final
+negociacao "1" -- "0..*" proposta : id_negociacao
+tipo_proposta "1" -- "0..*" proposta : id_tipo_proposta
+status_proposta "1" -- "0..*" proposta : id_status_proposta
+usuario "1" -- "0..*" proposta : id_usuario
+negociacao "1" -- "0..*" historico_negociacao : id_negociacao
+proposta "0..1" -- "0..*" historico_negociacao : id_proposta
+usuario "1" -- "0..*" historico_negociacao : id_usuario
+usuario "1" -- "0..*" ajuda_topico : id_autor
+usuario "0..1" -- "0..*" log_auditoria : id_usuario
+usuario "1" -- "0..*" sessao : id_usuario
+imovel "1" -- "0..*" imagem_imovel : id_imovel
+usuario "1" -- "0..*" notificacao : id_usuario
+@enduml
+
+
+

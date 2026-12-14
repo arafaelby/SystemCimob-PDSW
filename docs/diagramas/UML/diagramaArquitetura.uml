@@ -1,0 +1,43 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam linetype ortho
+skinparam defaultFontName Arial
+skinparam defaultFontName Arial
+skinparam componentStyle uml2
+skinparam dpi 180
+top to bottom direction
+actor "Navegador\n(Cliente React)" as Browser
+rectangle "Servidor Web / Edge (Vercel)" {
+ component "Static Hosting / Reverse Proxy" as Edge
+}
+rectangle "Servidor de Aplicação (Render)" {
+ component "REST API (Express / Node.js)" as API
+ component "Authentication & Authorization" as Auth
+ component "Business Logic" as Logic
+ component "External Integrations" as Integrations
+ component "Data Access (Prisma ORM)" as Data
+ API --> Auth
+ API --> Logic
+ Logic --> Integrations
+ Auth --> Data
+ Logic --> Data
+ Auth -[hidden]right-> Logic
+}
+database "PostgreSQL 17\n(Render)" as DB
+cloud "ViaCEP" as CEP
+cloud "Cloudinary" as Images
+cloud "Brevo" as Mail
+Browser <--> Edge : HTTPS / Cookies
+Edge <--> API : HTTPS / JSON
+Data <--> DB : SQL
+Integrations <--> CEP : HTTPS
+Integrations <--> Images : HTTPS
+Integrations --> Mail : HTTPS / E-mail
+
+@enduml
+
+
+

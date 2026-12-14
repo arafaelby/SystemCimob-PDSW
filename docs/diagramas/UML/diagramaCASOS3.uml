@@ -1,0 +1,56 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam defaultFontName Arial
+left to right direction
+actor Administrador as A
+actor Gerente as G
+actor Corretor as C
+rectangle "SystemCImob" {
+usecase "Agendar visita" as U1
+usecase "Remarcar visita" as U2
+usecase "Atualizar status da visita" as U3
+usecase "Cancelar visita" as U4
+usecase "Consultar visitas" as U5
+usecase "Abrir negociação" as U6
+usecase "Registrar proposta ou contraproposta" as U7
+usecase "Atualizar status da proposta" as U8
+usecase "Consultar negociação e histórico" as U9
+usecase "Registrar desistência" as U10
+}
+A --> U1
+G --> U1
+C --> U1
+A --> U2
+G --> U2
+C --> U2
+A --> U3
+G --> U3
+C --> U3
+A --> U4
+G --> U4
+C --> U4
+A --> U5
+G --> U5
+C --> U5
+A --> U6
+G --> U6
+C --> U6
+A --> U7
+G --> U7
+C --> U7
+A --> U8
+G --> U8
+C --> U8
+A --> U9
+G --> U9
+C --> U9
+A --> U10
+G --> U10
+C --> U10
+@enduml
+
+
+

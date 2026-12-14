@@ -1,0 +1,18 @@
+﻿@startuml
+!theme mars
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+skinparam defaultFontName Arial
+title Negociação
+[*] --> Aberta
+state "Em negociação" as EmNegociacao
+Aberta --> EmNegociacao : proposta inicial
+EmNegociacao --> EmNegociacao : contraproposta
+EmNegociacao --> Encerrada : proposta aceita ou recusada
+Aberta --> Desistida : registrar desistência
+EmNegociacao --> Desistida : registrar desistência
+@enduml
+
+
+
